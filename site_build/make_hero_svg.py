@@ -1,6 +1,6 @@
 """Makes content/assets/hero.svg, the home page's banner: the logo's scene, wide -- Lighthouse's lighthouse (after Split
 Rock's) at the edge of a sheer cliff, its keeper's house and pines on the cliff top, and the three robot agents out at
-sea in their sailboats, each antenna wired to the lighthouse's vent ball -- on a night sky full of stars, some of which
+sea in their sailboats, the lighthouse's beam sweeping out over them -- on a night sky full of stars, some of which
 twinkle, a crescent moon and an island on the horizon. The sky is dark in the light theme too. On a narrower screen the
 page crops the band's sides rather than shrinking it, and rounds its corners (style.css, .hero-mark).
 
@@ -41,6 +41,7 @@ PINES = ((4, 10), (10, 12), (17, 9), (24, 11), (31, 10), (39, 12), (47, 9), (55,
 SHIPS = (("sky", "dome", 126, 51, 8.8, "orange"), ("pink", "box", 165, 44.5, 7.4, "purple"),
          ("teal", "tv", 150, 59.5, 9.8, "yellow"))
 MOON = (224, 10)
+BEAM = (-5, 105, 4.5)      # the lighthouse's beam: its angle (degrees, 0 to the right), its length (units), its spread
 
 
 def f(v: float) -> str:
@@ -125,17 +126,14 @@ def main() -> None:
 
     defs: list[str] = []
     cx, h, w0, w1 = LIGHTHOUSE
-    glow, tower, (bx0, by0) = logo.tower(cx, CLIFF_TOP + .8, h, w0, w1, defs)
-    ships, wires = [], []
+    glow, tower, (bx0, lamp_y) = logo.tower(cx, CLIFF_TOP + .8, h, w0, w1, defs)
+    by0 = lamp_y - 6.6     # the vent ball on the lantern's dome, which the haze is centred under
+    ships = []
     for hue, kind, sx, wl, size, app in SHIPS:
-        drawn, (bx, by) = logo.ship(hue, kind, sx, wl, size, app)
+        drawn, _ = logo.ship(hue, kind, sx, wl, size, app)
         ships.append((wl, drawn))
-        main_colour = logo.P(hue).main
-        defs.append(f'<linearGradient id="hero-wire-{hue}" gradientUnits="userSpaceOnUse" x1="{f(bx0)}" y1="{f(by0)}" '
-                    f'x2="{f(bx)}" y2="{f(by)}"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="{main_colour}"/>'
-                    '</linearGradient>')
-        wires.append(f'<path d="M{f(bx0)} {f(by0)} L{f(bx)} {f(by)}" stroke="url(#hero-wire-{hue})" stroke-width=".6" '
-                     'opacity=".6" stroke-linecap="round"/>')
+    angle, length, spread = BEAM
+    light = logo.beam(bx0, lamp_y, defs, angle, length, spread, ident="hero-beam")
     mx, my = MOON
     far = (f'<circle cx="{mx}" cy="{my}" r="10" fill="url(#hero-moon)"/>'
            f'<path d="M{f(mx + 2.5)} {f(my - 5.6)} A5.6 5.6 0 1 0 {f(mx + 5.6)} {f(my + 3.6)} A4.6 4.6 0 1 1 {f(mx + 2.5)} {f(my - 5.6)}Z" fill="#fff4c7"/>'
@@ -143,7 +141,7 @@ def main() -> None:
            '<path d="M196 41 C 200 38.6, 204 37.8, 208 38.4 S 214 37, 218 38.8 C 221 39.6, 224 40.4, 227 41Z" fill="#232c5c"/>'
            f'<ellipse cx="{f(bx0 + 30)}" cy="{f(SEA + 7)}" rx="9" ry="8" fill="url(#hero-shine)"/>')
     pines = "".join(logo.pine(x, CLIFF_TOP + .4 + (x % 3) * .2, ph) for x, ph in PINES)
-    scene = (waves() + far + pines + glow + "".join(wires) + cliff() + house(HOUSE[0], CLIFF_TOP + .6, *HOUSE[1:]) + tower
+    scene = (waves() + far + pines + glow + light + cliff() + house(HOUSE[0], CLIFF_TOP + .6, *HOUSE[1:]) + tower
              + "".join(s for _, s in sorted(ships)))
     gradients = (
         f'<radialGradient id="hero-sky" gradientUnits="userSpaceOnUse" cx="{W / 2}" cy="{H * .35}" r="{W * .6:.0f}" '
