@@ -56,8 +56,8 @@ We have currently built nine apps in Lighthouse, including Notes, Files, Paper n
 list, and its "Get started" steps show how you and its agent can work together in Lighthouse.
 
 <figure class="wide full app-mock" id="fig-3">
-  <iframe src="figures/apps-mockup.html" title="A clickable mockup of Lighthouse and its apps" loading="lazy"></iframe>
-  <figcaption><b>Figure 3.</b> A clickable mockup of Lighthouse (agent answers are written in advance). <a class="mock-full" href="figures/apps-mockup.html" target="_blank" rel="noopener">See full screen</a>.</figcaption>
+  <iframe src="figures/apps-mockup.html?v=2" title="A clickable mockup of Lighthouse and its apps" loading="lazy"></iframe>
+  <figcaption><b>Figure 3.</b> A clickable mockup of Lighthouse (agent answers are written in advance). <a class="mock-full" href="figures/apps-mockup.html?v=2" target="_blank" rel="noopener">See full screen</a>.</figcaption>
 </figure>
 
 **How I use Lighthouse.** I have moved my entire work into Lighthouse, and rarely do anything outside it (going all in on Lighthouse makes sure all my agents always have the right context). The apps cover everything I use in my daily life, but if there are other apps you use, please add them! Lighthouse has an app store where you can install new apps. Here are a few things I do with Lighthouse in my daily life:
