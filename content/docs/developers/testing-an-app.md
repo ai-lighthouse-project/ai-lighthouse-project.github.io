@@ -143,7 +143,7 @@ Each of these is an HTTP call to the platform:
 
 - `Platform(..., live_updates=True)`: each change of the home wakes the streams, not only their keep-alive.
 - `Platform(..., clock_behind=S)`: holds the platform's clock, and its apps' clocks, S seconds behind the computer's.
-- `Platform(first_run=True)`: runs the home's first start as `galaxia start` does, installing the index's default apps
+- `Platform(first_run=True)`: runs the home's first start as `lighthouse start` does, installing the index's default apps
   in the background. Use it to test the installer.
 
 The server inherits the test's environment, so anything a test sets in `os.environ` before the platform starts reaches
@@ -169,7 +169,7 @@ server's output is shown once it stops (`d.log`).
 
 ## How the platform runs under test
 
-The harness runs the server the way `galaxia start` does. The test home's supervisor, which the harness starts and
+The harness runs the server the way `lighthouse start` does. The test home's supervisor, which the harness starts and
 stops, runs the home's log service, its agent service (agents and their terminals), and the server as the home's web
 service. The server is Lighthouse's platform, run on Node 22.13 or newer and built first in a checkout that lacks the
 build, or the command in `GALAXIA_TEST_SERVER`, as shell words. The harness passes it these flags:

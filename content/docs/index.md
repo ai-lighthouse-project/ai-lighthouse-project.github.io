@@ -12,7 +12,7 @@ user has interacted with. Lighthouse runs and manages agents on top of existing 
 Codex, Antigravity, OpenCode and Pi.
 
 <figure class="wide narrow">
-  <img src="../posts/galaxia/figures/architecture.png" alt="Lighthouse's architecture: the application layer above the agent layer">
+  <img src="../posts/galaxia/figures/architecture.png?v=2" alt="Lighthouse's architecture: the application layer above the agent layer">
   <figcaption>Application and agent layers in Lighthouse. See our <a href="../posts/galaxia/#architecture">blog post</a> for more details.</figcaption>
 </figure>
 
@@ -36,7 +36,7 @@ Lighthouse comes with:
 ## Using Lighthouse
 
 - [Quick start](quickstart.md): install and start Lighthouse, then give your first actor a task.
-- [The `galaxia` command](cli.md): the commands and options of the `galaxia` CLI, the home folder, and the settings
+- [The `lighthouse` command](cli.md): the commands and options of the `lighthouse` CLI, the home folder, and the settings
   file.
 
 ## For developers

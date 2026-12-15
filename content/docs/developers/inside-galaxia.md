@@ -185,12 +185,12 @@ that can't be bundled, such as a native addon, isn't supported.
 ### Installing
 
 - **While developing,** add the folder that holds the app to `GALAXIA_APPS_PATH` and restart Lighthouse.
-- **To install** the app, run `galaxia apps install <folder | git URL>` or use the Apps page in Settings. Either one
+- **To install** the app, run `lighthouse apps install <folder | git URL>` or use the Apps page in Settings. Either one
   shows what the app may do and asks first, then copies the app to `<home>/apps/<name>`, where `<home>` is Lighthouse's
-  home (by default `~/.galaxia`).
+  home (by default `~/.lighthouse`).
 
 Lighthouse ships only its own apps, such as Chat, the Sidebar and Settings. Other apps, such as Files and Notes, are listed
-in Lighthouse's app index. The Apps page offers them, `galaxia apps install <name>` installs one by name, and a new home
+in Lighthouse's app index. The Apps page offers them, `lighthouse apps install <name>` installs one by name, and a new home
 installs those marked `default` from git on its first run. Each is a repository of its own, with its tests, its CI
 against Lighthouse and its panel's lint, set up as [Testing an app](testing-an-app.md) describes.
 

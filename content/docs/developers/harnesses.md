@@ -84,7 +84,7 @@ galaxia/agents/execution/harnesses/
                     ToolCall, ToolResult, and a Follower's Facts
   contract.py       the plugin contract: HarnessPlugin and each part's Protocol (VERSION)
   registry.py       one plugin per harness and process: built-in ones by name, your own by its settings' class
-  launching.py      the launch path (Run, Launch, launch), for agents Lighthouse starts and `galaxia <harness>` alike
+  launching.py      the launch path (Run, Launch, launch), for agents Lighthouse starts and `lighthouse <harness>` alike
   records.py        the records a hook inserts (model_call, reply_part, ...)
   session_files.py  the session-file watcher
   stub/             the stub harness, used in every harness's place when GALAXIA_STUB_HARNESS is set
@@ -653,7 +653,7 @@ command = ["/usr/local/bin/toy"]
 You can also split the name into `file = "toy_harness.py"` and `class = "Toy"`. The class must subclass `Harness`.
 Keep your own harnesses and policies in the home's `plugins/` folder, and name them in the settings by file. Because
 the harness is named in the settings, every process that reads harnesses finds it: the agent service, a hook server,
-the context worker and the edit guard. `galaxia config` shows each harness's class, adaptor, command and environment
+the context worker and the edit guard. `lighthouse config` shows each harness's class, adaptor, command and environment
 as they resolve.
 
 A harness's settings are its `[harnesses.<name>]` section laid over its class's `defaults`, which are
@@ -857,7 +857,7 @@ What a run is given, and what is its own:
 | `hooked_env` | the variables its launch points at its hook server |
 | `environment` | the variables its side of the context manager reads: `(name, default, what it does)` |
 | `models(env)` | the models it lists |
-| `describe(settings, env)` | what its settings resolve to, for `galaxia config` |
+| `describe(settings, env)` | what its settings resolve to, for `lighthouse config` |
 
 ### Testing a harness
 

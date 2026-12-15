@@ -24,7 +24,7 @@ python3 -m venv .venv
 .venv/bin/pip install -e .
 ```
 
-The commands below assume `galaxia` is on your `PATH`: run `source .venv/bin/activate` first, or use
+The commands below assume `lighthouse` is on your `PATH`: run `source .venv/bin/activate` first, or use
 `.venv/bin/galaxia`.
 
 ## Set the Gatherer's model
@@ -34,26 +34,26 @@ you set one, context management doesn't work. The simplest choice is a coding ag
 login:
 
 ```sh
-galaxia config model claude-code/sonnet     # runs Claude Code for the Gatherer
-galaxia config model codex/gpt-6-sol        # runs Codex; needs: pip install -e ".[codex]"
+lighthouse config model claude-code/sonnet     # runs Claude Code for the Gatherer
+lighthouse config model codex/gpt-6-sol        # runs Codex; needs: pip install -e ".[codex]"
 ```
 
 Or use any model [LiteLLM](https://docs.litellm.ai/docs/providers) supports, named as `provider/model`, with that
 provider's API key set:
 
 ```sh
-galaxia config model gemini/gemini-3.8-flash    # the key from GEMINI_API_KEY
+lighthouse config model gemini/gemini-3.8-flash    # the key from GEMINI_API_KEY
 export GEMINI_API_KEY=...
 ```
 
-`galaxia config model` shows the current model. Once Lighthouse is running, you can also set it in Settings,
+`lighthouse config model` shows the current model. Once Lighthouse is running, you can also set it in Settings,
 under **Gatherer model**.
 
 ## Start Lighthouse
 
 ```sh
-galaxia start              # in your browser
-galaxia start desktop      # or in the desktop app
+lighthouse start              # in your browser
+lighthouse start desktop      # or in the desktop app
 ```
 
 Lighthouse starts in the background and opens [http://127.0.0.1:4200](http://127.0.0.1:4200) in your browser, or in
@@ -64,8 +64,9 @@ the [desktop app](#the-desktop-app). The first start takes a little longer, sinc
 | `--port N` | Serve the page on port `N` instead of 4200. |
 | `--no-open` | Start Lighthouse without opening it anywhere. |
 
-Lighthouse keeps everything in its home folder, `~/.galaxia`. To chage it, set `GALAXIA_HOME`, or pass
-`--home DIR` before your commands (`galaxia --home DIR start`).
+Lighthouse keeps everything in its home folder, `~/.lighthouse` (`~/.galaxia` on a computer that ran it before the
+rename to Lighthouse). To change it, set `LIGHTHOUSE_HOME`, or pass
+`--home DIR` before your commands (`lighthouse --home DIR start`).
 
 The first start also installs Lighthouse's [apps](#the-apps) in the background.
 
@@ -88,11 +89,11 @@ folder button at the top of the list in the left panel.
 You can also start an actor from a terminal:
 
 ```sh
-galaxia claude "Add a README to this project"
+lighthouse claude "Add a README to this project"
 ```
 
-Use `galaxia codex`, `galaxia antigravity`, `galaxia opencode` or `galaxia pi` for the other coding agents. To
-choose the group, put `--group NAME` before the agent's name (`galaxia --group backend codex`). Closing the terminal
+Use `lighthouse codex`, `lighthouse antigravity`, `lighthouse opencode` or `lighthouse pi` for the other coding agents. To
+choose the group, put `--group NAME` before the agent's name (`lighthouse --group backend codex`). Closing the terminal
 doesn't stop the actor: agents are persistent unless closed within galaxia.
 
 ## Work across apps
@@ -134,24 +135,24 @@ Lighthouse also runs as a desktop app, in its own window. There the Browser app 
 streaming them from a hidden Chrome, and you can drag a tab out into a new window. Start it with:
 
 ```sh
-galaxia start desktop
+lighthouse start desktop
 ```
 
 The first time, this downloads Electron (about 120 MB) and builds the app. After that it opens in a few seconds. It's
 rebuilt each time, so it stays current after a `git pull`, and if it's already open, its window comes to the front.
 On a Mac it appears in the Dock as **Lighthouse**, and you can open it from there too. If Lighthouse isn't running when you
-do, the app starts it, which needs `galaxia` on your login shell's `PATH`.
+do, the app starts it, which needs `lighthouse` on your login shell's `PATH`.
 
 ## Stop and update
 
 | Command | What it does |
 |---|---|
-| `galaxia status` | Shows what is running. |
-| `galaxia stop` | Stops the page's server. Your actors keep running. |
-| `galaxia stop --all` | Stops everything, actors included. |
-| `galaxia update` | Updates Lighthouse. It first tells you what will change and what will restart. |
+| `lighthouse status` | Shows what is running. |
+| `lighthouse stop` | Stops the page's server. Your actors keep running. |
+| `lighthouse stop --all` | Stops everything, actors included. |
+| `lighthouse update` | Updates Lighthouse. It first tells you what will change and what will restart. |
 
-For every command, run `galaxia --help` or see [The `galaxia` command](cli.md).
+For every command, run `lighthouse --help` or see [The `lighthouse` command](cli.md).
 
 ## Next steps
 

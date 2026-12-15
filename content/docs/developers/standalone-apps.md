@@ -110,9 +110,9 @@ connects, and later calls return the same object.
 
 | What | Argument | Else | Else |
 |---|---|---|---|
-| Where Lighthouse is | `url` | `GALAXIA_URL` | the home's `run/address.json` (in `$GALAXIA_HOME`, else `~/.galaxia`), read again on each reconnect |
+| Where Lighthouse is | `url` | `GALAXIA_URL` | the home's `run/address.json` (in `$GALAXIA_HOME` or `$LIGHTHOUSE_HOME`, else `~/.lighthouse`, or `~/.galaxia` from before the rename), read again on each reconnect |
 | Who the app is | `manifest`: the data, an `app.toml`, or its folder | `GALAXIA_MANIFEST` | `./app.toml` |
-| Which group its instance opens in | `group` | `GALAXIA_GROUP` | the group `galaxia claude` starts in |
+| Which group its instance opens in | `group` | `GALAXIA_GROUP` | the group `lighthouse claude` starts in |
 | Where its window is filed in the list when it first opens | `place` | `GALAXIA_PLACE` | |
 
 An app opened per folder also passes `folder`. In Python, reading an `app.toml` needs Python 3.11. Once the program

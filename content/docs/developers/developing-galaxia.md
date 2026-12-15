@@ -47,7 +47,7 @@ galaxia/                the Python package
   sdk/                  the Python SDK, installable alone (pip install galaxia/sdk): galaxia_app, the library a
                         Python app is written with, and galaxia_interface, the protocol's codecs and checks
   testing/              what an app's own repository tests itself with (galaxia.testing)
-  cli/                  the galaxia command
+  cli/                  the lighthouse command (galaxia, its old name, still works)
   utils/                libraries that belong to no layer: files, terminal, processes, imports
 apps/                   Lighthouse's own apps (apps/README.md lists them)
 examples/               an example standalone app, Messenger (examples/messenger/)
@@ -113,8 +113,8 @@ The build exits with 1 when it fails, and with 2 when there are no tools to buil
 
 ## Run Lighthouse on a scratch home
 
-Your own home, `~/.galaxia`, holds your real agents, their groups and their log. When you work on Lighthouse, run it on a
-scratch home instead, named with `--home` before the command (see [The galaxia command](../cli.md)):
+Your own home, `~/.lighthouse` (or `~/.galaxia` from before the rename), holds your real agents, their groups and their log. When you work on Lighthouse, run it on a
+scratch home instead, named with `--home` before the command (see [The lighthouse command](../cli.md)):
 
 ```sh
 .venv/bin/galaxia --home /tmp/scratch-home start --port 4700
@@ -128,13 +128,13 @@ the home's folder is deleted, the supervisor stops everything it runs.
 Set `GALAXIA_STUB_HARNESS=1` to run a stub in place of every harness, so that no real agent is started or resumed. A
 home with a `copy.json` file in it, which marks it as a copy of another home, always uses the stub.
 
-### The galaxia command
+### The lighthouse command
 
-[The galaxia command](../cli.md) lists every command. Two details matter while you develop: `galaxia status` exits
-with 1 when no platform runs, and `galaxia start desktop` builds the desktop app before opening it.
+[The lighthouse command](../cli.md) lists every command. Two details matter while you develop: `lighthouse status` exits
+with 1 when no platform runs, and `lighthouse start desktop` builds the desktop app before opening it.
 
-After you change code, restart the part it runs in, with `galaxia restart` and the part's option. For example, a change
-to a harness's hook takes effect after `galaxia restart --hooks`. The log service is started first wherever it isn't
+After you change code, restart the part it runs in, with `lighthouse restart` and the part's option. For example, a change
+to a harness's hook takes effect after `lighthouse restart --hooks`. The log service is started first wherever it isn't
 running, and the parts you name restart in this order:
 
 | Option | Restarts | Meanwhile |
