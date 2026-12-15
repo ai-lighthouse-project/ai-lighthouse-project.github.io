@@ -23,7 +23,7 @@ Compared with a [standalone app](standalone-apps.md), an installed app's backend
 | Its dependencies | Whatever environment you run it in. | Installed with the app. See [Packaging a Python backend](#packaging-a-python-backend) and [Packaging a TypeScript backend](#packaging-a-typescript-backend). |
 | Its capabilities | Declared in the manifest it connects with. | Approved by the user before the app is installed. |
 
-Lighthouse also does more for an installed backend: see [What Lighthouse does for it](#what-galaxia-does-for-it).
+Lighthouse also does more for an installed backend: see [What Lighthouse does for it](#what-lighthouse-does-for-it).
 
 ### Its command
 
@@ -374,7 +374,7 @@ A route returns JSON or a `Response`. A raised error answers with its status, as
 
 | Answer | What it is |
 |---|---|
-| `Response.file_at(...)` | A file on disk. For an installed app, Lighthouse serves it, with ranges (see [What Lighthouse does for it](#what-galaxia-does-for-it)). For a standalone app, the SDK sends the file's bytes. |
+| `Response.file_at(...)` | A file on disk. For an installed app, Lighthouse serves it, with ranges (see [What Lighthouse does for it](#what-lighthouse-does-for-it)). For a standalone app, the SDK sends the file's bytes. |
 | `Response.stream(items)` | A stream of frames. Each frame is `(head, data)`, a JSON object and bytes or nothing, or a head alone. The panel reads it with `galaxia.stream` over its own connection to Lighthouse, so the stream doesn't hold one of the six HTTP connections a browser allows per origin. |
 | `Response.events(items)` | Server-sent events, each `(name, value)`. |
 | `Response.chunks(items)` | A body, piece by piece. |

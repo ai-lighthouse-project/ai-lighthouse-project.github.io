@@ -390,7 +390,7 @@ bound to. It checks, in this order:
 
 ### Files served
 
-[What Lighthouse does for it](inside-galaxia.md#what-galaxia-does-for-it) lists the folders that a `Response.file_at`
+[What Lighthouse does for it](inside-galaxia.md#what-lighthouse-does-for-it) lists the folders that a `Response.file_at`
 answer may serve a file from. The file is named by its absolute path, links in the path are followed, and it must be
 a regular file. Any other file is `refused`, and a path with nothing there is `not_found`.
 
