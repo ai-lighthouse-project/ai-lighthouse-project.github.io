@@ -1,6 +1,6 @@
 ---
 title: Easing the Burden of Specification with Omniscient Agents
-date: 2026-12-04
+date: 2026-12-14
 summary: "Omniscient agents ease the burden of specification by inferring users' intent from overall context, obtained from users' interactions with any application and agent. The underlying mantra is that users should only have to say something at most once, and that agents are aware of all activity across all apps. Lighthouse is an open-source platform for users and omniscient agents to interact with applications, built on the Actor-Gatherer framework."
 authors: [sepanta, kerem, asim, alvin, joey, aditya]
 logos: [berkeley, epic, sky]
