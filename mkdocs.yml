@@ -1,11 +1,11 @@
-# The Galaxia site, blog and docs (https://galaxia-hq.github.io/), built from content/ by MkDocs with
+# The Lighthouse site, blog and docs (https://ai-lighthouse-project.github.io/), built from content/ by MkDocs with
 # the theme in site_build/theme/ and the blog's and docs' logic in site_build/hooks.py. Each post is a
 # folder, content/posts/<slug>/index.md, with its figures beside it; each docs page is a file in
 # content/docs/, listed under Docs in `nav` below. README.md says how to write either.
 # .github/workflows/site.yml builds the site on every pull request and deploys it on a push to main.
-site_name: Galaxia
-site_url: https://galaxia-hq.github.io/
-site_description: "Galaxia runs your coding agents and the apps around them, with one shared context."
+site_name: Lighthouse
+site_url: https://ai-lighthouse-project.github.io/
+site_description: "Lighthouse runs your coding agents and the apps around them, with one shared context."
 docs_dir: content
 site_dir: site
 use_directory_urls: true
@@ -56,8 +56,8 @@ markdown_extensions:
       toc_depth: "2-3"
 extra:
   css_version: 20
-  github: https://github.com/galaxia-hq/Galaxia
-  code: https://github.com/galaxia-hq/Galaxia
+  github: https://github.com/ai-lighthouse-project/lighthouse
+  code: https://github.com/ai-lighthouse-project/lighthouse
   # Who writes posts: a post's front matter names them by these keys (authors: [sepanta, kerem]).
   authors:
     sepanta: {name: Sepanta Zeighami, url: "https://szeighami.github.io/"}

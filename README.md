@@ -1,6 +1,6 @@
 # galaxia-hq.github.io
 
-Galaxia's website, blog and docs, at https://galaxia-hq.github.io/. MkDocs builds it from `content/` with the
+Lighthouse's website, blog and docs, at https://ai-lighthouse-project.github.io/. MkDocs builds it from `content/` with the
 theme in `site_build/theme/`; `site_build/hooks.py` makes the blog and the docs' navigation.
 
 ## Write a post
@@ -43,8 +43,9 @@ The open page's `##` headings are listed under it in the side navigation. Link t
 ## The home page
 
 `content/index.md` is the home page. Its front matter's `title` and `tagline` make the line under the mark, its text is
-the paragraph above the blog posts, and the posts list themselves. The mark is `content/assets/hero.svg`, the logo in
-a field of stars; `python3 site_build/make_hero_svg.py` makes it again from `content/assets/logo.svg`.
+the paragraph above the blog posts, and the posts list themselves. The banner is `content/assets/hero.svg`, the logo's
+lighthouse on its cliff with the robots' ships, wide, under the stars; `python3 site_build/make_hero_svg.py --repo <a
+Lighthouse checkout>` makes it again with the logo's own generator.
 
 ## Preview
 
