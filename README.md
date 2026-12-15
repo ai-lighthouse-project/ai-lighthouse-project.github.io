@@ -1,4 +1,4 @@
-# galaxia-hq.github.io
+# ai-lighthouse-project.github.io
 
 Lighthouse's website, blog and docs, at https://ai-lighthouse-project.github.io/. MkDocs builds it from `content/` with the
 theme in `site_build/theme/`; `site_build/hooks.py` makes the blog and the docs' navigation.

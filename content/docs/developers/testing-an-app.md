@@ -2,9 +2,9 @@
 title: Testing an app
 ---
 
-This page shows how to test an app from its own repository against an installed Galaxia:
+This page shows how to test an app from its own repository against an installed Lighthouse:
 
-- unit tests against a fake Galaxia;
+- unit tests against a fake Lighthouse;
 - a conformance check of the app's process;
 - tests against a real platform on a test home;
 - unit tests and a lint of the panel's code;
@@ -12,21 +12,21 @@ This page shows how to test an app from its own repository against an installed 
 
 It assumes you have read [Writing an app](writing-an-app.md).
 
-The example app Notepad, at `tests/apps/notepad` in Galaxia's repository, is set up this way. To start, copy its
+The example app Notepad, at `tests/apps/notepad` in Lighthouse's repository, is set up this way. To start, copy its
 `package.json`, `playwright.config.ts`, `tsconfig.json`, `.gitignore` and `e2e/` folder into your app's repository.
 
-The tests treat the platform as a black box. Galaxia's server runs in its own process, and a test reaches it only from
+The tests treat the platform as a black box. Lighthouse's server runs in its own process, and a test reaches it only from
 outside: over HTTP (the page's routes and the app's own origin), over an app panel's connection, and over
 [control routes](#control-routes) for anything else. So any server, the platform's own build or one named by
 `GALAXIA_TEST_SERVER`, passes or fails the same tests.
 
-## Install Galaxia
+## Install Lighthouse
 
-Install Galaxia into a venv in your app's repository. The platform needs Node 22.13 or newer on the PATH.
+Install Lighthouse into a venv in your app's repository. The platform needs Node 22.13 or newer on the PATH.
 
 ```sh
 python -m venv .venv
-.venv/bin/pip install "galaxia @ git+https://github.com/galaxia-hq/Galaxia"   # or: pip install -e ../galaxia
+.venv/bin/pip install "galaxia @ git+https://github.com/ai-lighthouse-project/lighthouse"   # or: pip install -e ../galaxia
 ```
 
 This installs:
@@ -41,7 +41,7 @@ There are three levels of Python test, from the fastest.
 
 ### Unit tests, with no platform
 
-`galaxia_app.testing.FakeGalaxia` runs the app's `setup(galaxia)` against an in-memory Galaxia, in the test's own
+`galaxia_app.testing.FakeGalaxia` runs the app's `setup(galaxia)` against an in-memory Lighthouse, in the test's own
 process. It checks each call against the app's manifest, as the platform does, and records what the app did. Notepad's
 own tests, in `tests/apps/notepad/tests/test_notepad.py`, work this way. Run them from the app's folder with
 `python -m unittest discover -s tests`, or from anywhere after `pip install -e .`.
@@ -78,16 +78,16 @@ python -m galaxia_app.conformance --app . -- python -m notepad.backend
 
 ### Tests against a real platform
 
-`HomeBase` gives each test its own Galaxia home, removed after the test:
+`HomeBase` gives each test its own Lighthouse home, removed after the test:
 
-- `self.home` is the Galaxia home, and `self.ag_home` is the agent layer's home inside it (its `ag/` folder).
+- `self.home` is the Lighthouse home, and `self.ag_home` is the agent layer's home inside it (its `ag/` folder).
   `GALAXIA_HOME` points to the test's home while the test runs.
 - The home has a group `g`, a Codex actor `c1` and a Claude Code actor `c2`.
 - The Gatherer's model can't run: its CLI is set to a name that is on no PATH. Anything that would call it, such as
   History's task builds or records, fails at once, and your own `claude` or `codex` is never run.
 
 `Platform(apps=[...])` starts a platform on that home, in its own process. It installs the app folders you give, and no
-other apps apart from Galaxia's own (Settings, Chat, the Launcher). Its app index is empty, so it never contacts the
+other apps apart from Lighthouse's own (Settings, Chat, the Launcher). Its app index is empty, so it never contacts the
 apps' repositories. The platform and its apps' processes stop before the home is removed (with `.within(self)`), when
 you call `close()`, or at the latest when the test's process ends.
 
@@ -171,11 +171,11 @@ server's output is shown once it stops (`d.log`).
 
 The harness runs the server the way `galaxia start` does. The test home's supervisor, which the harness starts and
 stops, runs the home's log service, its agent service (agents and their terminals), and the server as the home's web
-service. The server is Galaxia's platform, run on Node 22.13 or newer and built first in a checkout that lacks the
+service. The server is Lighthouse's platform, run on Node 22.13 or newer and built first in a checkout that lacks the
 build, or the command in `GALAXIA_TEST_SERVER`, as shell words. The harness passes it these flags:
 
 ```text
---home <the test's home (Galaxia's)> --host 127.0.0.1 --port 0 --no-open --agents supervised --no-build
+--home <the test's home (Lighthouse's)> --host 127.0.0.1 --port 0 --no-open --agents supervised --no-build
 --no-first-run (or --first-run) --no-live-updates (or --live-updates) --ready-file <a file> --test-control
 [--clock-behind S]
 ```
@@ -226,7 +226,7 @@ A test reads everything else from the home, whose layout is part of the server's
 `FakeGalaxia`, from `@galaxia/kit/testing`, is an in-memory `galaxia` object for unit tests of a panel's code. It has
 the same calls and types as a panel's real object, public and system tier, generated from the protocol definition as
 `galaxia.js` is. It runs wherever the panel's tests run: Vitest, jsdom or Node. `@galaxia/kit` is a package of
-Galaxia's own workspace and isn't published on npm.
+Lighthouse's own workspace and isn't published on npm.
 
 ```ts
 import { FakeGalaxia } from "@galaxia/kit/testing";
@@ -255,8 +255,8 @@ panel.
 
 | Option | Meaning |
 |---|---|
-| `manifest` | The app's `app.toml` as data (`name`, `label`, `capabilities`, `events`). If left out, the fake plays a first-party Galaxia app that asks for every system capability. With `null`, every call is allowed, but its arguments are still checked. |
-| `firstParty` | Whether the app ships with Galaxia, which the system tier requires. |
+| `manifest` | The app's `app.toml` as data (`name`, `label`, `capabilities`, `events`). If left out, the fake plays a first-party Lighthouse app that asks for every system capability. With `null`, every call is allowed, but its arguments are still checked. |
+| `firstParty` | Whether the app ships with Lighthouse, which the system tier requires. |
 | `instance` | The instance the panel shows (`galaxia.instance`: app, label, group `"g"`, id `"i1"`, ...). With `null`, there is none. |
 | `attached` | The channels of the agents attached to it. `agents.attach` and `agents.detach` change `fake.attached`. |
 | `calls` | The calls the platform serves, as its hello lists them. Any other call is refused as `not_found`. By default: every public call a panel makes, plus, for a first-party app, the system-tier calls of the system capabilities it asks for. |
@@ -288,18 +288,18 @@ The fake keeps each stream a call opens, with its arguments, and the test pushes
 const s = galaxia.system.agents.terminal("c1", 80, 24, { open: true }); // as the panel opens it
 fake.stream("agents.terminal").args; // the newest open stream's args: {channel: "c1", cols: 80, rows: 24, open: true}
 fake.push("agents.terminal", { data: bytes, at: 3, reset: true }); // an item to each open stream of the call
-fake.stream("agents.terminal").end(failure("gone", "...")); // ends it from Galaxia's side, failed or not
+fake.stream("agents.terminal").end(failure("gone", "...")); // ends it from Lighthouse's side, failed or not
 fake.streams("agents.terminal")[0].closed; // true once either side ended it
 fake.onStream("agents.view", (s) => s.push(view)); // runs for each stream as it opens
 ```
 
 For a stream, `answers[call]` is its first item, or a function `fn(args, stream)` that pushes the items itself. Like
-Galaxia's page, the fake gives the current value first on `ui.theme`, `ui.selection`, `ui.mode` and the system tier's
+Lighthouse's page, the fake gives the current value first on `ui.theme`, `ui.selection`, `ui.mode` and the system tier's
 `layout.watch`.
 
 ### Handlers
 
-The fake calls the handlers a panel registers, as Galaxia would:
+The fake calls the handlers a panel registers, as Lighthouse would:
 
 | Method | What it does |
 |---|---|
@@ -311,7 +311,7 @@ The fake calls the handlers a panel registers, as Galaxia would:
 | `fake.dropOn(item, x, y)` | Drops something on the panel, and returns its `ui.onDrop` handler's answer: whether it took it. |
 
 `galaxia.ui.followPress` is the kit's real implementation, and works on the panel window's pointer events.
-`fake.released()` plays Galaxia's page reporting that the mouse button went up outside the panel's frame, which ends
+`fake.released()` plays Lighthouse's page reporting that the mouse button went up outside the panel's frame, which ends
 every press the panel follows.
 
 ### The connection
@@ -327,10 +327,10 @@ folder, or pass `--app FOLDER`. It checks:
 
 - the scripts of `panel/index.html`, which share one scope;
 - the panel's ES modules, checking each import against what the named module exports, including the panel kit's
-  modules as this Galaxia serves them.
+  modules as this Lighthouse serves them.
 
 It runs Node on `lint_panels.mjs`, which loads ESLint from the app's own `node_modules`. Add `eslint`, `@eslint/js` and
-`globals` as dev dependencies, at the versions Galaxia's frontend uses.
+`globals` as dev dependencies, at the versions Lighthouse's frontend uses.
 
 If the app's backend serves a library's panel code, as with galaxia-fileedit's at `/api/fileedit/`, pass
 `--served URL=FOLDER`. The lint then checks the library's modules, where they are installed, for what the panel imports
@@ -359,11 +359,11 @@ run draws the same page.
 
 ### Setting up
 
-Galaxia ships its Playwright helpers. `python -m galaxia.testing.e2e_path --link e2e/galaxia` makes `e2e/galaxia` a
-link to them, wherever Galaxia is installed. They load Playwright from the app's own `node_modules`. Set up the app's
+Lighthouse ships its Playwright helpers. `python -m galaxia.testing.e2e_path --link e2e/galaxia` makes `e2e/galaxia` a
+link to them, wherever Lighthouse is installed. They load Playwright from the app's own `node_modules`. Set up the app's
 repository in these steps.
 
-**Step 1: `package.json`.** Add `@playwright/test` as a dev dependency, at the version in Galaxia's
+**Step 1: `package.json`.** Add `@playwright/test` as a dev dependency, at the version in Lighthouse's
 `frontend/compositor/package.json`. Then run `npm install` and `npx playwright install chromium firefox webkit`.
 
 **Step 2: `playwright.config.ts`.** Link the helpers when the config loads, and start the platform as its `webServer`:
@@ -463,12 +463,12 @@ await treeAs(page, (tree) => inTask(tree, 99, [channel, appItem(instance)]));   
 
 ## Continuous integration
 
-An app repository's CI workflow, like those of Notes and the Browser, checks Galaxia out beside the app at
+An app repository's CI workflow, like those of Notes and the Browser, checks Lighthouse out beside the app at
 `../galaxia` and sets it up before the app's own steps. It needs Python 3.11 or newer, and Node 22 with corepack
 enabled (for pnpm):
 
 ```sh
-pip install -e ../galaxia                    # Galaxia from its checkout; no extras needed
+pip install -e ../galaxia                    # Lighthouse from its checkout; no extras needed
 (cd ../galaxia && node build.mjs)            # builds the platform, its page, the panel kit and the shipped apps
 pip install -e .
 pnpm install --frozen-lockfile
@@ -478,5 +478,5 @@ pnpm exec playwright install --with-deps chromium firefox webkit
 Then it runs the checks on this page: the Python tests, the conformance check, the panel lint
 (`python -m galaxia.testing.lint_panels`) and the browser tests (`GALAXIA_PYTHON=python pnpm e2e`).
 
-If you install Galaxia from its repository URL as a wheel instead, the build is already in it, as long as Node and
-pnpm were available when the wheel was built. Galaxia runs the Notepad example's browser tests the same way.
+If you install Lighthouse from its repository URL as a wheel instead, the build is already in it, as long as Node and
+pnpm were available when the wheel was built. Lighthouse runs the Notepad example's browser tests the same way.

@@ -2,9 +2,9 @@
 title: The galaxia command
 ---
 
-Here is a reference sheet for Galaxia commands. 
-`galaxia` starts and stops Galaxia, changes its settings, starts actors in your terminal, and lets an actor reach
-the others from its shell. Every command works on one **home**, the folder where Galaxia keeps everything:
+Here is a reference sheet for Lighthouse commands. 
+`galaxia` starts and stops Lighthouse, changes its settings, starts actors in your terminal, and lets an actor reach
+the others from its shell. Every command works on one **home**, the folder where Lighthouse keeps everything:
 `~/.galaxia` by default, or the folder in `GALAXIA_HOME`, or one given with `--home DIR` before the command
 (`galaxia --home DIR start`).
 
@@ -14,12 +14,12 @@ the others from its shell. Every command works on one **home**, the folder where
 
 | Command | What it does |
 |---|---|
-| `galaxia start [browser \| desktop]` | Starts Galaxia in the background and opens its page, http://127.0.0.1:4200, in your browser (the default) or in the [desktop app](quickstart.md#the-desktop-app). `--port N` uses another port, and `--no-open` opens nothing. |
+| `galaxia start [browser \| desktop]` | Starts Lighthouse in the background and opens its page, http://127.0.0.1:4200, in your browser (the default) or in the [desktop app](quickstart.md#the-desktop-app). `--port N` uses another port, and `--no-open` opens nothing. |
 | `galaxia status` | Shows what is running. |
 | `galaxia stop` | Stops the page's server. Your actors keep running. |
 | `galaxia stop --all` | Stops everything, actors included. |
 | `galaxia restart` | Restarts the parts you name (`--log`, `--machines`, `--agents`, `--context`, `--hooks` or `--web`) and leaves the rest running. With none named, it restarts the page's server. |
-| `galaxia update` | Updates Galaxia, as **Update** in Settings does. It first tells you what will change and what will restart, and runs the tests the change can affect. `--plan` only shows what it would do. |
+| `galaxia update` | Updates Lighthouse, as **Update** in Settings does. It first tells you what will change and what will restart, and runs the tests the change can affect. `--plan` only shows what it would do. |
 | `galaxia home` | Prints the home folder. |
 
 ### Actors
@@ -37,7 +37,7 @@ the others from its shell. Every command works on one **home**, the folder where
 | Command | What it does |
 |---|---|
 | `galaxia apps list` | Lists the group's apps and their tools. |
-| `galaxia apps install <source>` | Installs an app from a folder or a git URL, or one that comes with Galaxia, by name. |
+| `galaxia apps install <source>` | Installs an app from a folder or a git URL, or one that comes with Lighthouse, by name. |
 | `galaxia apps update <name>` | Updates an app installed from git to its newest commit. |
 | `galaxia apps uninstall <name>` | Uninstalls an app: its windows close, and agents lose its tools. |
 | `galaxia apps help <name>` | Shows an app's instructions and tools. |
@@ -75,7 +75,7 @@ These go before the harness's name: `galaxia --group docs claude`.
 | `--no-pollers` | Makes the new group with no context sources. |
 | `--channel ID` | Uses `ID` as the session's id. Useful for Codex and Antigravity, which otherwise get an id only at their first model call. |
 | `--dry-run` | Prints the command and environment that would run, and runs nothing. |
-| `--quiet` | Starts the harness without Galaxia's notes on what it set up. Problems still print. |
+| `--quiet` | Starts the harness without Lighthouse's notes on what it set up. Problems still print. |
 
 ## Actors and coordinator agents
 
@@ -126,7 +126,7 @@ comment on each. The Settings page edits the same file. Its tables:
 [groups]                     # a new group's context sources
 
 [start]                      # the group actors join, the detach key, the default harness
-[harnesses.<name>]           # how Galaxia starts each harness
+[harnesses.<name>]           # how Lighthouse starts each harness
 ```
 
 ### `[context]`

@@ -2,9 +2,9 @@
 title: UI extensions
 ---
 
-A UI extension is something an app adds to Galaxia's own screen, outside any panel: a command in an actor's menu or in
+A UI extension is something an app adds to Lighthouse's own screen, outside any panel: a command in an actor's menu or in
 the command palette, a badge on actors' rows, or an item in the top bar. An app declares its UI extensions in its
-manifest, much as a VS Code extension declares its `contributes`, and Galaxia draws them in its own style. The
+manifest, much as a VS Code extension declares its `contributes`, and Lighthouse draws them in its own style. The
 [screen's apps](the-screens-apps.md) draw most of them, and the page draws those in the top bar, the tabs, the panels'
 frames and the command palette.
 
@@ -22,7 +22,7 @@ the app's capabilities: it can message an agent or open the app's panel at a pla
 [[commands]]                      # run by the backend, given what the user picked it on
 name = "tidy"
 title = "Tidy the notes"
-icon = "sparkle"                  # one of Galaxia's icons, by name
+icon = "sparkle"                  # one of Lighthouse's icons, by name
                                   # palette = false: only in the menus that offer it
 
 [[menus]]                         # offers the command in an actor's menu in the list, where `when` holds
@@ -42,12 +42,12 @@ command = "tidy"
 
 | Entry | Keys | What it adds |
 |---|---|---|
-| `[[commands]]` | `name`, `title`, `icon`, `palette` | A command that the backend runs, given what the user picked it on. `title` is what the user reads, and `icon` is one of [Galaxia's icons](#icons). It is listed in the command palette (⌘⇧Space, or Ctrl+Shift+Space elsewhere) unless `palette = false`. |
+| `[[commands]]` | `name`, `title`, `icon`, `palette` | A command that the backend runs, given what the user picked it on. `title` is what the user reads, and `icon` is one of [Lighthouse's icons](#icons). It is listed in the command palette (⌘⇧Space, or Ctrl+Shift+Space elsewhere) unless `palette = false`. |
 | `[[menus]]` | `command`, `on`, `when` | Offers one of the app's commands in the menu at the [extension point](#extension-points) that `on` names, wherever [`when`](#when-expressions) holds. |
 | `[[badges]]` | `name`, `title`, `icon` | A mark on actors' rows, with a value the app sets. |
 | `[[status]]` | `name`, `title`, `icon`, `command` | An item in the top bar, with text the app sets. Pressing it runs its command. |
 
-Galaxia checks these entries in the manifest:
+Lighthouse checks these entries in the manifest:
 
 - Each command, badge and status item has a unique name.
 - A menu's or status item's `command` is one of the app's `[[commands]]`.
@@ -80,7 +80,7 @@ galaxia.commands.handle("tidy", async (target) => {
   depends on the point. The click is the user's consent to tell the app about that one thing. Anything more, such as
   reading that actor's transcript or messaging it, still needs the app's usual capabilities.
 - **A command's return value** can be a link to a place in the app, `{"link": "ag://<app>/<path>"}` (one of its
-  `[[links]]`). Galaxia opens it there, as a click on that link would. A command that needs to ask the user something
+  `[[links]]`). Lighthouse opens it there, as a click on that link would. A command that needs to ask the user something
   more can show its panel there.
 - **`badges.set(badge, channel, value, tip)`** is called on an instance. It can badge an agent attached to that
   instance, or, with the capability `actors`, any agent in the instance's group. The value is 16 characters at most.
@@ -94,7 +94,7 @@ doesn't offer it. `fake.badges` and `fake.status` hold what the app set.
 
 ## Extension points
 
-UI extensions can appear only at these fixed points, which Galaxia defines. Each point is drawn by whatever owns that
+UI extensions can appear only at these fixed points, which Lighthouse defines. Each point is drawn by whatever owns that
 part of the screen. A command picked at a point is given a target `{point, ...}` with that point's fields and nothing
 else:
 
@@ -133,7 +133,7 @@ value  := 'text' | "text" | a number | true | false
 
 ## Icons
 
-A command, badge or status item may name one of Galaxia's icons: `bell`, `check`, `clock`, `copy`, `eye`, `file`,
+A command, badge or status item may name one of Lighthouse's icons: `bell`, `check`, `clock`, `copy`, `eye`, `file`,
 `flag`, `folder`, `link`, `list`, `play`, `refresh`, `search`, `send`, `sparkle`, `star`, `tag`, `trash`, `warning` and
 `zap`. Any other name draws no icon.
 

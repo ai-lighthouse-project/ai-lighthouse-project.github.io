@@ -2,15 +2,15 @@
 title: The screen's apps
 ---
 
-Most of what you see in Galaxia is drawn by apps. The list at the left is the Sidebar, every agent's conversation is
+Most of what you see in Lighthouse is drawn by apps. The list at the left is the Sidebar, every agent's conversation is
 Chat, a new tab's page is the Launcher, the pop-ups in the corner are Notifications, and the Monitor and Groups open
-over the whole screen. Galaxia's page itself draws only the frame around them: the top bar, the tabs, the command
+over the whole screen. Lighthouse's page itself draws only the frame around them: the top bar, the tabs, the command
 palette and each panel's frame.
 
-There are two ways to customize Galaxia's UI:
+There are two ways to customize Lighthouse's UI:
 
-- **Change one of these apps.** They are [Galaxia's own apps](galaxias-own-apps.md), written like any other app but
-  with access to the system tier. Changing one means changing Galaxia: see [Changing one](#changing-one).
+- **Change one of these apps.** They are [Lighthouse's own apps](galaxias-own-apps.md), written like any other app but
+  with access to the system tier. Changing one means changing Lighthouse: see [Changing one](#changing-one).
 - **Add to them from any app** with [UI extensions](ui-extensions.md): commands in their menus and in the command
   palette, badges on agents' rows, and items in the top bar. These apps draw them, each at its own
   [extension points](ui-extensions.md#extension-points).
@@ -18,7 +18,7 @@ There are two ways to customize Galaxia's UI:
 ## The screen's places
 
 `[panel] slot` says where an app's panel draws. Any app's panel can use `"panel"`, the default: a panel in a task. The
-other slots are the screen's own places, each reserved for one of Galaxia's own apps:
+other slots are the screen's own places, each reserved for one of Lighthouse's own apps:
 
 | Slot | Where it draws | The app there | When it shows |
 |---|---|---|---|
@@ -55,7 +55,7 @@ rail of them. Its popups are an item's hover card (`card`), its menus (`menu`) a
 
 ### Chat
 
-Every agent's pane (`agent`): its conversation, its terminal, its history, and what Galaxia did for it (Details). The
+Every agent's pane (`agent`): its conversation, its terminal, its history, and what Lighthouse did for it (Details). The
 page gives Chat a panel for each agent's pane, and tells each panel which agent it shows. A minimized pane shows Chat's
 small form (`compact`).
 
@@ -83,7 +83,7 @@ harness), and the apps that can open in the tab instead.
 ### Notifications
 
 The screen's bottom right corner (`corner`), where whatever needs the user pops up: apps' notifications, and agents
-waiting for the user or stopped on an error. When Galaxia isn't in front, it also shows them as the computer's own
+waiting for the user or stopped on an error. When Lighthouse isn't in front, it also shows them as the computer's own
 notifications.
 
 - **What the user sets:** `actors` ("Actors too"), whether agents waiting or stopped also pop up, not only apps'
@@ -112,13 +112,13 @@ and moves groups. It opens from "Manage groups" in the list.
 
 ### Settings
 
-Galaxia's settings and the page's look, the apps installed (installing, updating and removing them, and each app's own
-settings), and the machines Galaxia reaches. It is an ordinary panel, the home's own instance, opened from the logo's
+Lighthouse's settings and the page's look, the apps installed (installing, updating and removing them, and each app's own
+settings), and the machines Lighthouse reaches. It is an ordinary panel, the home's own instance, opened from the logo's
 menu. Its links open it at a place: `ag://settings/general`, `model` (the Gatherer's model), `apps`, `apps/<name>`,
 `machines`, and `request/<id>` (an agent's request to install, update or remove an app, shown to the user).
 
 - **System capabilities:**
-    - `config`: Galaxia's settings and the page's look;
+    - `config`: Lighthouse's settings and the page's look;
     - `manage_apps`: installing, updating and removing apps, and adding machines;
     - `home`, `organize` and `layout`;
     - `chat`: starts an agent from a machine's Diagnose;
@@ -128,7 +128,7 @@ menu. Its links open it at a place: `ag://settings/general`, `model` (the Gather
 
 ## What the page draws itself
 
-The page, `frontend/compositor/` in Galaxia's repository, draws the frame that holds these apps. It also draws four
+The page, `frontend/compositor/` in Lighthouse's repository, draws the frame that holds these apps. It also draws four
 extension points:
 
 - the top bar, with each app's `status` items and the Monitor's button;
@@ -138,13 +138,13 @@ extension points:
 
 ## Changing one
 
-These apps are part of Galaxia, and an installed app with the same name never takes one's place. To change one:
+These apps are part of Lighthouse, and an installed app with the same name never takes one's place. To change one:
 
-1. Work in a checkout of Galaxia, as [Developing Galaxia](developing-galaxia.md#set-up-a-checkout) describes, and run
-   Galaxia from it.
+1. Work in a checkout of Lighthouse, as [Developing Lighthouse](developing-galaxia.md#set-up-a-checkout) describes, and run
+   Lighthouse from it.
 2. Change the app in `apps/<name>/`: its panel in `panel/src/`, its backend in `backend/src/` if it has one, and its
    manifest, `app.toml`.
-3. Build it. When Galaxia starts, it rebuilds any panel or backend that is older than its source.
+3. Build it. When Lighthouse starts, it rebuilds any panel or backend that is older than its source.
    `node build.mjs --if-needed` builds it right away (see [The build](developing-galaxia.md#the-build)).
 
 Each panel is a package of the front end's workspace, built with Vite into its `dist/`. It depends only on the

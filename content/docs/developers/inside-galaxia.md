@@ -1,11 +1,11 @@
 ---
-title: Apps inside Galaxia
+title: Apps inside Lighthouse
 outline: 3
 ---
 
-An app can also run inside Galaxia. Once installed, its program becomes the app's **backend**, which Galaxia starts and
-keeps running. With a **panel**, the app shows its own web page in Galaxia, in a task, beside the agents'
-conversations. Both use the manifest, calls and handlers that [Standalone apps with Galaxia agents](standalone-apps.md) describes. This page
+An app can also run inside Lighthouse. Once installed, its program becomes the app's **backend**, which Lighthouse starts and
+keeps running. With a **panel**, the app shows its own web page in Lighthouse, in a task, beside the agents'
+conversations. Both use the manifest, calls and handlers that [Standalone apps with Lighthouse agents](standalone-apps.md) describes. This page
 covers only what each adds or changes.
 
 ## The backend
@@ -14,16 +14,16 @@ covers only what each adds or changes.
 
 Compared with a [standalone app](standalone-apps.md), an installed app's backend differs in these ways:
 
-| | Standalone | Installed in Galaxia |
+| | Standalone | Installed in Lighthouse |
 |---|---|---|
-| Starting it | You start it. | Galaxia runs the manifest's `[backend] command` when the backend is first needed, such as when an agent calls one of its tools, and restarts it if it stops. |
+| Starting it | You start it. | Lighthouse runs the manifest's `[backend] command` when the backend is first needed, such as when an agent calls one of its tools, and restarts it if it stops. |
 | Its manifest | Given to `connect()`. | `app.toml` in the app's folder, with a `[backend]` table. |
 | `connect()` | Names the manifest and group, or reads them from the environment. | Takes no arguments. |
 | What it prints | Its own. | Goes to the app's log. See [What it prints](#what-it-prints). |
 | Its dependencies | Whatever environment you run it in. | Installed with the app. See [Packaging a Python backend](#packaging-a-python-backend) and [Packaging a TypeScript backend](#packaging-a-typescript-backend). |
 | Its capabilities | Declared in the manifest it connects with. | Approved by the user before the app is installed. |
 
-Galaxia also does more for an installed backend: see [What Galaxia does for it](#what-galaxia-does-for-it).
+Lighthouse also does more for an installed backend: see [What Lighthouse does for it](#what-galaxia-does-for-it).
 
 ### Its command
 
@@ -35,8 +35,8 @@ command = ["python", "-m", "notepad.backend"]    # a Python backend
 # command = ["node", "dist/backend.mjs"]         # a TypeScript backend, built into one file
 ```
 
-A leading `"python"` runs the Python of the app's own environment, or Galaxia's if the app has none. Here is the
-backend of Galaxia's test app Notepad (`tests/apps/notepad/`), cut down, and the same backend in TypeScript from Memo
+A leading `"python"` runs the Python of the app's own environment, or Lighthouse's if the app has none. Here is the
+backend of Lighthouse's test app Notepad (`tests/apps/notepad/`), cut down, and the same backend in TypeScript from Memo
 (`tests/apps/memo/`):
 
 <div class="langs" markdown>
@@ -55,9 +55,9 @@ def setup(galaxia):                         # a test calls it with FakeGalaxia's
 
 
 if __name__ == "__main__":
-    galaxia = connect()                     # no arguments: Galaxia started it
+    galaxia = connect()                     # no arguments: Lighthouse started it
     setup(galaxia)
-    galaxia.run()                           # returns when Galaxia closes the connection
+    galaxia.run()                           # returns when Lighthouse closes the connection
     # clean up here
 ```
 
@@ -79,9 +79,9 @@ export function setup(galaxia: Galaxia): void {
 import { connect } from "@galaxia/app";
 import { setup } from "./backend.ts";
 
-const galaxia = await connect(); // no arguments: Galaxia started it
+const galaxia = await connect(); // no arguments: Lighthouse started it
 setup(galaxia);
-await galaxia.run(); // returns when Galaxia closes the connection
+await galaxia.run(); // returns when Lighthouse closes the connection
 // clean up here
 ```
 
@@ -89,10 +89,10 @@ await galaxia.run(); // returns when Galaxia closes the connection
 
 ### How it runs
 
-- **Ending:** when Galaxia closes the connection, `galaxia.run()` returns. A TypeScript backend should then release
+- **Ending:** when Lighthouse closes the connection, `galaxia.run()` returns. A TypeScript backend should then release
   whatever keeps Node running, such as a server or an interval (`unref()` a timer that shouldn't keep it alive).
-  Otherwise Galaxia ends the process 5 seconds later.
-- **Reattaching:** the backend keeps running while Galaxia itself restarts, and Galaxia then attaches to it again
+  Otherwise Lighthouse ends the process 5 seconds later.
+- **Reattaching:** the backend keeps running while Lighthouse itself restarts, and Lighthouse then attaches to it again
   instead of starting a new one. Calls that were waiting fail with `Gone` and streams end, but the backend's handlers
   and state are kept. The SDK handles this for you; see [Reattaching](app-protocol.md#reattaching) in the app protocol.
 
@@ -101,21 +101,21 @@ await galaxia.run(); // returns when Galaxia closes the connection
 Import the SDK before anything that prints. Anything printed after the import, by your code, a library or a child
 process, goes to the app's log, `<home>/apps/<name>/log`.
 
-### What Galaxia does for it
+### What Lighthouse does for it
 
-- **Schedules:** Galaxia runs the app's `[[schedules]]`. See [Schedules](#schedules).
+- **Schedules:** Lighthouse runs the app's `[[schedules]]`. See [Schedules](#schedules).
 - **Files on disk:** `Response.file_at(path, media_type, filename, download=False)` (in TypeScript,
-  `Response.fileAt(path, { mediaType, filename, download, root })`) answers a request with a file that Galaxia serves
-  itself, with ranges, so a video can seek and a large PDF loads in parts. Galaxia serves only a regular file under the
+  `Response.fileAt(path, { mediaType, filename, download, root })`) answers a request with a file that Lighthouse serves
+  itself, with ranges, so a video can seek and a large PDF loads in parts. Lighthouse serves only a regular file under the
   app's data folder, the instance's folder or the app's own folder, or, with capability `docs`, under a `root` the app
   names. Anything else is refused with 403.
 - **Processes of its own:** with capability `processes`, the backend can run processes under its machine's supervisor,
-  which keep running while the backend restarts. Galaxia's Executor app runs agents' background commands this way.
+  which keep running while the backend restarts. Lighthouse's Executor app runs agents' background commands this way.
 
 ### Schedules
 
-An installed app can have Galaxia run work at set times, such as fetching a feed each morning. When a schedule is due,
-Galaxia calls the backend's `schedules.on` handler, starting the backend first if it isn't running. Declare each
+An installed app can have Lighthouse run work at set times, such as fetching a feed each morning. When a schedule is due,
+Lighthouse calls the backend's `schedules.on` handler, starting the backend first if it isn't running. Declare each
 schedule in the manifest:
 
 ```toml
@@ -134,7 +134,7 @@ catch_up = true
 | `every` | Instead of `at`: an interval such as `90s`, `30m` or `6h`, at least one minute, counted from midnight of each day it runs (`6h` runs at 00:00, 06:00, 12:00 and 18:00). |
 | `days` | The days it runs, each as the first three letters of its name. None: every day. |
 | `timezone` | An IANA time zone name. None: the computer's. |
-| `catch_up` | Whether a run missed while Galaxia was off or the computer was asleep runs once on waking. By default, true. |
+| `catch_up` | Whether a run missed while Lighthouse was off or the computer was asleep runs once on waking. By default, true. |
 
 The handler gets the time the run was due. It returns the number of seconds after which to try again, or nothing when
 it is done:
@@ -156,7 +156,7 @@ galaxia.schedules.on("digest", async (due) => {
 
 </div>
 
-Galaxia refuses a manifest that gives a schedule's name twice, an `every` under one minute, or an unknown time zone. A
+Lighthouse refuses a manifest that gives a schedule's name twice, an `every` under one minute, or an unknown time zone. A
 unit test runs a schedule with `FakeGalaxia`'s `scheduled(name, due)`.
 
 ### Packaging a Python backend
@@ -166,11 +166,11 @@ manifest's command run the module (`python -m notepad.backend`). Its modules the
 its process and in its tests.
 
 List the backend's dependencies in `pyproject.toml` under `[project] dependencies`, or in a `requirements.txt`. Leave
-out `galaxia_app`: Galaxia gives each app its own copy.
+out `galaxia_app`: Lighthouse gives each app its own copy.
 
 When an app with dependencies is installed, it gets its own environment at `<folder>/.venv`, with `galaxia_app`,
 `galaxia_interface` and the app's dependencies. An app laid out as a package is also installed in that environment, as
-`pip install -e .` would. An app with no dependencies runs on Galaxia's own Python.
+`pip install -e .` would. An app with no dependencies runs on Lighthouse's own Python.
 
 ### Packaging a TypeScript backend
 
@@ -184,19 +184,19 @@ that can't be bundled, such as a native addon, isn't supported.
 
 ### Installing
 
-- **While developing,** add the folder that holds the app to `GALAXIA_APPS_PATH` and restart Galaxia.
+- **While developing,** add the folder that holds the app to `GALAXIA_APPS_PATH` and restart Lighthouse.
 - **To install** the app, run `galaxia apps install <folder | git URL>` or use the Apps page in Settings. Either one
-  shows what the app may do and asks first, then copies the app to `<home>/apps/<name>`, where `<home>` is Galaxia's
+  shows what the app may do and asks first, then copies the app to `<home>/apps/<name>`, where `<home>` is Lighthouse's
   home (by default `~/.galaxia`).
 
-Galaxia ships only its own apps, such as Chat, the Sidebar and Settings. Other apps, such as Files and Notes, are listed
-in Galaxia's app index. The Apps page offers them, `galaxia apps install <name>` installs one by name, and a new home
+Lighthouse ships only its own apps, such as Chat, the Sidebar and Settings. Other apps, such as Files and Notes, are listed
+in Lighthouse's app index. The Apps page offers them, `galaxia apps install <name>` installs one by name, and a new home
 installs those marked `default` from git on its first run. Each is a repository of its own, with its tests, its CI
-against Galaxia and its panel's lint, set up as [Testing an app](testing-an-app.md) describes.
+against Lighthouse and its panel's lint, set up as [Testing an app](testing-an-app.md) describes.
 
 ### Testing the backend
 
-Besides the [unit tests](standalone-apps.md#testing) every app has, you can check the backend as Galaxia runs it:
+Besides the [unit tests](standalone-apps.md#testing) every app has, you can check the backend as Lighthouse runs it:
 
 - **The conformance check** runs the backend's command and checks that it speaks the protocol:
 
@@ -212,17 +212,17 @@ python -m galaxia_app.conformance --app . -- node dist/backend.mjs
 
 </div>
 
-- **Against a real Galaxia,** `galaxia.testing` runs the manifest's command on a test home of its own.
+- **Against a real Lighthouse,** `galaxia.testing` runs the manifest's command on a test home of its own.
 
 [Testing an app](testing-an-app.md) describes both.
 
 ## The panel
 
 A panel is the app's own web page, shown in a frame in a task, beside the agents' conversations. The user works in it,
-and the app's agents work in it through its tools. On this page, "the page" means Galaxia's page, which holds the
+and the app's agents work in it through its tools. On this page, "the page" means Lighthouse's page, which holds the
 panels.
 
-A standalone app can have a panel too. Galaxia asks its program for the panel's files, and the SDK answers with
+A standalone app can have a panel too. Lighthouse asks its program for the panel's files, and the SDK answers with
 the files of the panel's folder.
 
 ### The panel's manifest keys
@@ -232,7 +232,7 @@ the files of the panel's folder.
 | `[panel] entry` | The panel's page, a file in the app's folder. |
 | `[panel] compact` | When minimized, the panel draws a small form of its own. See [Minimized](#minimized). |
 | `[panel] popups` | The names of the popups the panel opens. See [Popups](#popups). |
-| `[panel] slot` | Where the panel draws. The default, `"panel"`, is a panel in a task. The other slots are the screen's own places, for [Galaxia's own apps](galaxias-own-apps.md) only. |
+| `[panel] slot` | Where the panel draws. The default, `"panel"`, is a panel in a task. The other slots are the screen's own places, for [Lighthouse's own apps](galaxias-own-apps.md) only. |
 | `[[tools]]` with `handled_by = "panel"` | A tool that the panel answers. See [Tools the panel answers](#tools-the-panel-answers). |
 | `[[handles]]` | An intent the app takes for the given `types`. With `intent = "open-file"` and `types = ["text/markdown"]`, Markdown files open in this app's panel. See [Intents, links and notices](#intents-links-and-notices). |
 | `[[links]]` | The forms of `ag://<app>/<path>` link that open the panel there. See [Intents, links and notices](#intents-links-and-notices). |
@@ -291,14 +291,14 @@ optional parameters in one object after the required ones. A few calls belong to
 - `galaxia.request(path, body?, { method, query, keepalive })`, `galaxia.stream(path, query?)` and
   `galaxia.url(path, query?)` reach the app's program. See [Asking the program](#asking-the-program).
 - `galaxia.events.on(types, fn, { channel, after })` follows events. It keeps its place and subscribes again whenever
-  the panel reconnects, as after Galaxia restarts. It returns `{ close(), position }`.
+  the panel reconnects, as after Lighthouse restarts. It returns `{ close(), position }`.
 - `galaxia.has(name)` says whether a call is available here. Use it for the desktop app's calls, such as
   `ui.nativePlace` and `ui.spellingCheck`. Name the call in camelCase or as the definition does (`ui.native_place`).
-- `galaxia.origin` is Galaxia's own origin. Load Galaxia's images from it, such as an actor's avatar
+- `galaxia.origin` is Lighthouse's own origin. Load Lighthouse's images from it, such as an actor's avatar
   (`/avatars/<name>.svg`) or an app's mark (`/apps/mark/<app>.svg`).
 - The page's own calls are under `galaxia.ui`:
     - `selection` (the agent in focus), `theme` and `actors` are streams that start with the current value. `actors`
-      lists the group's actors as Galaxia's list shows them, and needs capability `actors`.
+      lists the group's actors as Lighthouse's list shows them, and needs capability `actors`.
     - `focus` focuses an attached agent's message box. `show` shows an actor's Chat, and needs capability
       `message_actors`. `close` closes the panel. `intent` and `link` are described in
       [Intents, links and notices](#intents-links-and-notices).
@@ -374,8 +374,8 @@ A route returns JSON or a `Response`. A raised error answers with its status, as
 
 | Answer | What it is |
 |---|---|
-| `Response.file_at(...)` | A file on disk. For an installed app, Galaxia serves it, with ranges (see [What Galaxia does for it](#what-galaxia-does-for-it)). For a standalone app, the SDK sends the file's bytes. |
-| `Response.stream(items)` | A stream of frames. Each frame is `(head, data)`, a JSON object and bytes or nothing, or a head alone. The panel reads it with `galaxia.stream` over its own connection to Galaxia, so the stream doesn't hold one of the six HTTP connections a browser allows per origin. |
+| `Response.file_at(...)` | A file on disk. For an installed app, Lighthouse serves it, with ranges (see [What Lighthouse does for it](#what-galaxia-does-for-it)). For a standalone app, the SDK sends the file's bytes. |
+| `Response.stream(items)` | A stream of frames. Each frame is `(head, data)`, a JSON object and bytes or nothing, or a head alone. The panel reads it with `galaxia.stream` over its own connection to Lighthouse, so the stream doesn't hold one of the six HTTP connections a browser allows per origin. |
 | `Response.events(items)` | Server-sent events, each `(name, value)`. |
 | `Response.chunks(items)` | A body, piece by piece. |
 
@@ -465,21 +465,21 @@ panel.
 
 ### The panel library
 
-Galaxia serves the panel library on every app's origin. It is part of the protocol and versioned with it:
+Lighthouse serves the panel library on every app's origin. It is part of the protocol and versioned with it:
 
 | Path | What it is |
 |---|---|
 | `/_galaxia/galaxia.js` | The panel kit: `Galaxia.connect()`. Its types are in `/_galaxia/galaxia.d.ts`. |
 | `/_galaxia/kit.js` | `agKit`: `el(tag, attrs, ...kids)`, `ago(t)` and `patch(box, kids)`. Its types are in `/_galaxia/kit.d.ts`. |
-| `/_galaxia/kit.css` | Galaxia's theme colors (`var(--ink)`, `var(--surface)`, ...), light and dark, and a terminal's: `--term-bg`, `--term-ink`, its 16 colors (`--ansi-black` to `--ansi-bright-white`) and its selection (`--ansi-selection`). |
+| `/_galaxia/kit.css` | Lighthouse's theme colors (`var(--ink)`, `var(--surface)`, ...), light and dark, and a terminal's: `--term-bg`, `--term-ink`, its 16 colors (`--ansi-black` to `--ansi-bright-white`) and its selection (`--ansi-selection`). |
 
-These files come from the `@galaxia/kit` package in Galaxia's workspace, which also has a `FakeGalaxia` for a panel's
+These files come from the `@galaxia/kit` package in Lighthouse's workspace, which also has a `FakeGalaxia` for a panel's
 unit tests (see [Panel unit tests](testing-an-app.md#panel-unit-tests)).
 
 Any other library, such as a Markdown renderer, a sanitizer or an editor, is the app's own. Bundle it in the panel's
 folder, or have the program serve it, as galaxia-fileedit does.
 
-Esc, and keys with Ctrl or ⌘ that the panel doesn't handle, go on to Galaxia's page. The page draws a × over the
+Esc, and keys with Ctrl or ⌘ that the panel doesn't handle, go on to Lighthouse's page. The page draws a × over the
 panel's top right corner, and a minimize button beside it where the panel can be minimized. A bar along the panel's top
 should keep `var(--ag-corner)` clear at its right end: the kit sets it to 72px with both buttons, or 40px with the ×
 alone.
@@ -587,8 +587,8 @@ Browser shows its tabs this way.
 ### An editor of the shared files
 
 An app that shows a folder's files and edits them with the user and its agents can use
-[galaxia-fileedit](https://github.com/galaxia-hq/galaxia-fileedit) instead of its own editor. It is a separate library,
-not part of Galaxia, built on Galaxia's shared files (`docs`), the edit guard (`edit_guard`) and files that Galaxia
+[galaxia-fileedit](https://github.com/ai-lighthouse-project/lighthouse-fileedit) instead of its own editor. It is a separate library,
+not part of Lighthouse, built on Lighthouse's shared files (`docs`), the edit guard (`edit_guard`) and files that Lighthouse
 serves (`Response.file_at`).
 
 Its backend, `galaxia_fileedit.FileEdit(galaxia, ...)`, is created in the app's `setup` and registers its handlers on
@@ -596,7 +596,7 @@ the `galaxia` object: its panel's requests (`edit/...`), its agents' file tools,
 its mode. It serves its panel's code from the app's own origin, through its route `fileedit/...`.
 
 Depend on galaxia-fileedit at a pinned version, as a git URL with a tag in `pyproject.toml`'s dependencies. The panel
-imports its modules from there. Galaxia's Files app and LaTeX editor are built on it, and its README explains how to use
+imports its modules from there. Lighthouse's Files app and LaTeX editor are built on it, and its README explains how to use
 it.
 
 ### Testing the panel

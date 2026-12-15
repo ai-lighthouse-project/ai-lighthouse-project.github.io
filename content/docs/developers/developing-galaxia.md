@@ -1,27 +1,27 @@
 ---
-title: Developing Galaxia
+title: Developing Lighthouse
 ---
 
-This page is for developers working on Galaxia itself. To install and use Galaxia, see the
-[Quick start](../quickstart.md). To build an app for it, see [Standalone apps with Galaxia agents](standalone-apps.md).
+This page is for developers working on Lighthouse itself. To install and use Lighthouse, see the
+[Quick start](../quickstart.md). To build an app for it, see [Standalone apps with Lighthouse agents](standalone-apps.md).
 
-## What Galaxia is made of
+## What Lighthouse is made of
 
-Galaxia runs coding agents (Claude Code, Codex, Antigravity, OpenCode and Pi) and the apps around them. Its context
+Lighthouse runs coding agents (Claude Code, Codex, Antigravity, OpenCode and Pi) and the apps around them. Its context
 management is done with [Actor-Gatherer](../../posts/actor-gatherer/index.md). Each harness has a class that holds
-everything Galaxia knows about that coding agent and how to start it (see [Harnesses](harnesses.md)).
+everything Lighthouse knows about that coding agent and how to start it (see [Harnesses](harnesses.md)).
 
-Galaxia has two layers:
+Lighthouse has two layers:
 
 - **The agent layer** (`galaxia/agents/`) runs agents, keeps track of what each one is doing, coordinates them and
-  reads the event log. The rest of Galaxia reaches it only through AgentAPI (`galaxia/agents/protocols/agent_api.json`
+  reads the event log. The rest of Lighthouse reaches it only through AgentAPI (`galaxia/agents/protocols/agent_api.json`
   and the agent service's client). `tests/test_layers.py` checks this.
 - **The application layer** (`galaxia/platform/`, `galaxia/sdk/`, `galaxia/testing/` and `frontend/`) is the platform,
   the host of its apps, and the tools agents call.
 
-[Galaxia's own apps](galaxias-own-apps.md), such as Chat, the Sidebar and Settings, are in `apps/`. Its other apps
+[Lighthouse's own apps](galaxias-own-apps.md), such as Chat, the Sidebar and Settings, are in `apps/`. Its other apps
 (Files, Notes, Browser, LaTeX Editor, DocWriter, Paper news, Slack and Terminal) are repositories of their own, listed
-in Galaxia's index of apps, `galaxia/platform/index.toml`. A new home installs them from git on its first run. The
+in Lighthouse's index of apps, `galaxia/platform/index.toml`. A new home installs them from git on its first run. The
 file editor that Files and the LaTeX Editor build on is a separate library.
 
 ## The repository's layout
@@ -42,14 +42,14 @@ galaxia/                the Python package
     settings/           the home's settings (config.toml and each group's file), read in one place
   core/                 what both layers share: the home's layout, the supervisor, the log service
   platform/             the platform, in TypeScript (src/), its build's outputs (dist/, static/, panel_kit/),
-                        and Galaxia's index of apps (index.toml)
+                        and Lighthouse's index of apps (index.toml)
     protocols/          the app protocol as data, and its test vectors
   sdk/                  the Python SDK, installable alone (pip install galaxia/sdk): galaxia_app, the library a
                         Python app is written with, and galaxia_interface, the protocol's codecs and checks
   testing/              what an app's own repository tests itself with (galaxia.testing)
   cli/                  the galaxia command
   utils/                libraries that belong to no layer: files, terminal, processes, imports
-apps/                   Galaxia's own apps (apps/README.md lists them)
+apps/                   Lighthouse's own apps (apps/README.md lists them)
 examples/               an example standalone app, Messenger (examples/messenger/)
 frontend/               the front end: one pnpm workspace, at the repository's root (pnpm-workspace.yaml)
   compositor/           the page the platform serves (React, TypeScript, Vite)
@@ -68,7 +68,7 @@ build.mjs               the front end's build
 ```
 
 The front end's imports between packages are linted (`eslint.config.mjs`). Other pages cover parts of this tree:
-[The app protocol](app-protocol.md) for `galaxia/platform/protocols/`, [Standalone apps with Galaxia agents](standalone-apps.md) for
+[The app protocol](app-protocol.md) for `galaxia/platform/protocols/`, [Standalone apps with Lighthouse agents](standalone-apps.md) for
 `galaxia/sdk/` and `frontend/packages/app/`, [The panel library](inside-galaxia.md#the-panel-library) for
 `frontend/packages/kit/`, and [Testing an app](testing-an-app.md) for `galaxia/testing/`.
 
@@ -78,7 +78,7 @@ You need Python 3.11 or newer, Node.js 22.13 or newer, and Git. The front end us
 with Node. Clone the repository as the [Quick start](../quickstart.md) shows, then, from its root:
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -e .   # Galaxia
+python3 -m venv .venv && .venv/bin/pip install -e .   # Lighthouse
 node build.mjs                                         # installs the front end's packages, then builds
 ```
 
@@ -95,7 +95,7 @@ CI's Python job installs it:
 
 - the platform's page, from `frontend/compositor/` into `galaxia/platform/static/`;
 - the panel kit, from `frontend/packages/kit/` into `galaxia/platform/panel_kit/`;
-- the panels and TypeScript backends of Galaxia's own apps;
+- the panels and TypeScript backends of Lighthouse's own apps;
 - the TypeScript platform, into `galaxia/platform/dist/platform.mjs`.
 
 The platform also runs the build when it starts, if the page, a panel or a backend is missing or older than its
@@ -111,9 +111,9 @@ source, as on the first start or after a pull.
 
 The build exits with 1 when it fails, and with 2 when there are no tools to build with (Node too old, or no pnpm).
 
-## Run Galaxia on a scratch home
+## Run Lighthouse on a scratch home
 
-Your own home, `~/.galaxia`, holds your real agents, their groups and their log. When you work on Galaxia, run it on a
+Your own home, `~/.galaxia`, holds your real agents, their groups and their log. When you work on Lighthouse, run it on a
 scratch home instead, named with `--home` before the command (see [The galaxia command](../cli.md)):
 
 ```sh
@@ -173,7 +173,7 @@ A test listed in `tests/quarantine.toml` still runs in CI, but its failure doesn
 
 ### Only the tests a change can affect
 
-CI runs only the tests a change can affect, and you can do the same locally. The selector maps Galaxia's parts to
+CI runs only the tests a change can affect, and you can do the same locally. The selector maps Lighthouse's parts to
 their tests (`tests/selection/parts.toml`). From the repository's root:
 
 | Command | What it does |
@@ -189,15 +189,15 @@ Use the checkout's Python (`.venv/bin/python`) for `run`, since it runs the test
 `.github/workflows/tests.yml` runs on every pull request, once a week, and by hand. It picks the tests by what the
 change can affect:
 
-1. A `plan` job compares the change (base...head) with the map of Galaxia's parts, and lists the tests it selects for
+1. A `plan` job compares the change (base...head) with the map of Lighthouse's parts, and lists the tests it selects for
    each job below.
 2. Each job runs its list, or is skipped when the change can affect none of its tests.
 3. A `gate` job passes when every job passed or was skipped. It is the one check to require.
 
 | Job | What it runs |
 |---|---|
-| `python` | The selected tests of the Python suite (`tests/`), including the conformance suite, on Python 3.11, with Galaxia installed with its `dev` extra and built with `node build.mjs`. |
-| `context` | The context side's selected tests (`tests/context/`) and the TypeScript plugins' tests, with Galaxia installed but not built. |
+| `python` | The selected tests of the Python suite (`tests/`), including the conformance suite, on Python 3.11, with Lighthouse installed with its `dev` extra and built with `node build.mjs`. |
+| `context` | The context side's selected tests (`tests/context/`) and the TypeScript plugins' tests, with Lighthouse installed but not built. |
 | `frontend` | Each selected package's types, unit tests and formatting (`typecheck`, `test`, `format:check`), and the repository's selected checks: the kit and SDK generated from the definition, lint, the builds, and the panels as served. |
 | `desktop` | The desktop app's types and unit tests. |
 | `browser` | The page's browser tests (`frontend/compositor/e2e/`) in Playwright, and the example app's browser tests (`tests/apps/notepad/`), run the way an app's own repository runs them. |
@@ -219,6 +219,6 @@ commit. Locally, `corepack pnpm e2e:update` in `frontend/compositor` does the sa
 The desktop app's browser tests run Electron against real platforms, so they need a Mac and are run by hand:
 `python -m tests.selection run --suite desktop-e2e`.
 
-Each app repository's CI checks Galaxia out with a read-only deploy key of Galaxia's repository (the secret
+Each app repository's CI checks Lighthouse out with a read-only deploy key of Lighthouse's repository (the secret
 `GALAXIA_DEPLOY_KEY`), then installs it. See [Continuous integration](testing-an-app.md#continuous-integration) in
 Testing an app.

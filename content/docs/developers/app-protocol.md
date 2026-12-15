@@ -2,16 +2,16 @@
 title: The app protocol
 ---
 
-This page specifies the protocol between Galaxia and its apps. It is for developers who write an SDK in another
+This page specifies the protocol between Lighthouse and its apps. It is for developers who write an SDK in another
 language or a server of their own, and for app developers who want to know exactly what their library does. To write
-an app, start with [Standalone apps with Galaxia agents](standalone-apps.md); this page is the reference beneath it.
+an app, start with [Standalone apps with Lighthouse agents](standalone-apps.md); this page is the reference beneath it.
 
-The protocol covers what an app may ask of Galaxia and what Galaxia asks of it, how the two talk, what a manifest says,
+The protocol covers what an app may ask of Lighthouse and what Lighthouse asks of it, how the two talk, what a manifest says,
 and what each capability allows.
 
 ## Where the contract lives
 
-The protocol is written as data that any language can read, in `galaxia/platform/protocols/` in Galaxia's repository,
+The protocol is written as data that any language can read, in `galaxia/platform/protocols/` in Lighthouse's repository,
 with test vectors that every implementation must pass:
 
 ```text
@@ -32,7 +32,7 @@ galaxia/platform/protocols/
 
 In Python, the package `galaxia_interface` holds the codecs and checks: the wire, frames, errors, links, schedules,
 events, the manifest reader, the capability check and the extension points. It uses only the standard library and
-carries its own copy of the data. `galaxia_app`, the Python SDK, is built on it. Galaxia's platform, written in
+carries its own copy of the data. `galaxia_app`, the Python SDK, is built on it. Lighthouse's platform, written in
 TypeScript, reads the same data through `@galaxia/protocol` (`frontend/packages/protocol`), applies the same rules and
 passes the same vectors.
 
@@ -47,7 +47,7 @@ passes the same vectors.
 | `system_capabilities` | The system tier's capabilities: `chat`, `home`, `organize`, `layout`, `config`, `manage_apps`, `notifications` and `contributions`. |
 | `errors` | The error kinds, each with the HTTP status of a panel's failed request (see [Errors](#errors)). |
 | `calls` | The calls, each named `<part>.<what>`. |
-| `handlers` | The handlers: what Galaxia asks of an app, which the app registers. |
+| `handlers` | The handlers: what Lighthouse asks of an app, which the app registers. |
 | `system` | The system tier's calls. |
 
 ### Calls and handlers
@@ -70,7 +70,7 @@ The instance a call is bound to is never one of its parameters: the binding adds
 
 ### The system tier
 
-The `system` key holds the calls that only Galaxia's own apps, called first party, may make. Each names the system
+The `system` key holds the calls that only Lighthouse's own apps, called first party, may make. Each names the system
 capability it needs, and [The system tier](galaxias-own-apps.md#the-system-tier) describes what each capability
 covers.
 
@@ -84,7 +84,7 @@ covers.
 
 ### What is generated from the definition
 
-Galaxia generates these from `definition.json`, and its tests check that they match it:
+Lighthouse generates these from `definition.json`, and its tests check that they match it:
 
 - the panel kit's TypeScript types, `galaxia.d.ts`, and `galaxia-system.d.ts` for the system tier;
 - the Python SDK's calls, in `galaxia_app`'s `calls.py`, and `system.py` for the system tier;
@@ -93,7 +93,7 @@ Galaxia generates these from `definition.json`, and its tests check that they ma
 
 ## The wire
 
-An installed app's backend talks to Galaxia over its standard input and output. An app that Galaxia didn't start
+An installed app's backend talks to Lighthouse over its standard input and output. An app that Lighthouse didn't start
 connects over a WebSocket, `/apps/connect` on the platform's address (see [Connecting](standalone-apps.md#connecting)).
 A panel talks over its own WebSocket, `/_galaxia/ws` on its app's origin. All three carry the same messages.
 
@@ -102,7 +102,7 @@ A panel talks over its own WebSocket, `/_galaxia/ws` on its app's origin. All th
   it: on a pipe right after its newline, on a WebSocket as the next frame, a binary one. In the message, each bytes
   value is replaced by `{"$bytes": [offset, length]}`, a slice of those n bytes, in the order they were written. A
   message whose bytes are all empty has no `"bytes"` key and nothing after it.
-- **Ids** belong to the side that sends the request. An app's ids (and a panel's) are odd, and Galaxia's are even, so
+- **Ids** belong to the side that sends the request. An app's ids (and a panel's) are odd, and Lighthouse's are even, so
   an id names one request whichever side sent it.
 
 ### Messages
@@ -110,8 +110,8 @@ A panel talks over its own WebSocket, `/_galaxia/ws` on its app's origin. All th
 | Message | Meaning |
 |---|---|
 | `{"hello": {"protocol", "app", "library", "reattach"}}` | The app's first message. `protocol` is the version it speaks. A panel's hello has only `protocol` and `library`. `"reattach": true` says the app accepts a reattach (see [Reattaching](#reattaching)). |
-| `{"hello": {"protocol", "calls", "pid"}}` | Galaxia's answer: the calls it serves this app (system calls only to a first party app) and `pid`, the platform's process id. If Galaxia refuses the app, for example for its protocol version, this hello says why in `"refused"`, and the connection ends. |
-| `{"hello": {"protocol", "calls", "reattach": true}}` | Galaxia has attached to the app's process again. The app answers with its hello again. |
+| `{"hello": {"protocol", "calls", "pid"}}` | Lighthouse's answer: the calls it serves this app (system calls only to a first party app) and `pid`, the platform's process id. If Lighthouse refuses the app, for example for its protocol version, this hello says why in `"refused"`, and the connection ends. |
+| `{"hello": {"protocol", "calls", "reattach": true}}` | Lighthouse has attached to the app's process again. The app answers with its hello again. |
 | `{"id", "call", "args"}` | A request, in either direction: a call, or a handler. |
 | `{"reply": id, "value"}` | The answer to request `id`. |
 | `{"reply": id, "error": kind, "message"}` | Request `id` failed (see [Errors](#errors)). |
@@ -122,7 +122,7 @@ A panel talks over its own WebSocket, `/_galaxia/ws` on its app's origin. All th
 | `{"stream": id, "error": kind, "message"}` | The stream failed. |
 | `{"cancel": id}` | A stream or a request that is no longer wanted. Either side may send it. |
 
-For example, an app's hello, Galaxia's answer, a request from the app and its answer, and a request that carries 4
+For example, an app's hello, Lighthouse's answer, a request from the app and its answer, and a request that carries 4
 bytes (on a pipe, the 4 raw bytes follow its newline):
 
 ```json
@@ -136,7 +136,7 @@ bytes (on a pipe, the 4 raw bytes follow its newline):
 ### Rules of the connection
 
 - **Each request is answered on its own.** A call made while another waits is answered meanwhile. For example, an app
-  can ask Galaxia something while Galaxia waits for the app's answer to a tool call.
+  can ask Lighthouse something while Lighthouse waits for the app's answer to a tool call.
 - **When the other side is gone,** because its end of the connection closed or its process died, every call still
   waiting and every stream fails with `gone`, and every stream being answered is cancelled.
 
@@ -144,8 +144,8 @@ bytes (on a pipe, the 4 raw bytes follow its newline):
 
 A panel's connection also carries its backend's streams of frames:
 
-1. The panel calls `requests.stream` with `{path, query}`. Galaxia's hello to the panel lists this call.
-2. Galaxia asks the backend's `request` handler for a GET of `path` for the panel's instance, as a GET of
+1. The panel calls `requests.stream` with `{path, query}`. Lighthouse's hello to the panel lists this call.
+2. Lighthouse asks the backend's `request` handler for a GET of `path` for the panel's instance, as a GET of
    `/api/<path>` on the app's origin would, with the panel in `Request.panel`.
 3. The backend's answer of frames (`Response.stream`) comes back as a stream of items `{head, data}`, one per frame,
    where `data` is bytes or null.
@@ -162,40 +162,40 @@ stream that sends back each item it gets, bytes included, until either side ends
 
 ### Reattaching
 
-A backend run by a supervisor keeps running when the platform's stream to it drops. Galaxia then attaches it again
+A backend run by a supervisor keeps running when the platform's stream to it drops. Lighthouse then attaches it again
 over a new stream, whose first message is `{"hello": {..., "reattach": true}}`.
 
 - Only an app whose first hello said `"reattach": true` is reattached. Any other app is restarted.
 - When reattached, the app fails each of its own requests still waiting with `gone`. Streams it was being answered
   with fail with `gone`, and streams it was answering are cancelled. It drops anything it still had to send on the old
-  attachment, such as a late answer to one of Galaxia's requests.
+  attachment, such as a late answer to one of Lighthouse's requests.
 - Everything the app sends next belongs to the new attachment, starting with its hello. If it refuses the new
   attachment, it says `refused` in that hello.
 - The app keeps its handlers and its state. Code that follows events subscribes again.
-- Galaxia skips whatever arrives before that hello, since it belongs to the old attachment.
+- Lighthouse skips whatever arrives before that hello, since it belongs to the old attachment.
 
-Both SDKs, `galaxia_app` and `@galaxia/app`, do this. In tests, their fake Galaxias' `reattach()` plays the platform's
+Both SDKs, `galaxia_app` and `@galaxia/app`, do this. In tests, their fake platforms' `reattach()` plays the platform's
 side.
 
 ### An app's process
 
-For an installed app, Galaxia runs the manifest's `[backend] command` in the app's folder:
+For an installed app, Lighthouse runs the manifest's `[backend] command` in the app's folder:
 
-- A command starting with `python` runs the Python of the app's own environment (`<folder>/.venv`), or else Galaxia's
+- A command starting with `python` runs the Python of the app's own environment (`<folder>/.venv`), or else Lighthouse's
   own Python, with the SDK's folder first on `PYTHONPATH`.
 - A command starting with `node` runs the Node on the `PATH`. It runs a TypeScript app's single built file, which
   includes `@galaxia/app`.
 
 The process's standard input and output carry the protocol, and its standard error is its log. The app speaks first,
-with its hello. Galaxia answers with its own, and then either side may send requests.
+with its hello. Lighthouse answers with its own, and then either side may send requests.
 
-Galaxia sets these in the process's environment:
+Lighthouse sets these in the process's environment:
 
 | Variable | Meaning |
 |---|---|
-| `GALAXIA_APP` | The app's name. It tells the SDK's `connect()` that Galaxia started the process. Without it, `connect()` connects over a WebSocket, as a standalone app. |
+| `GALAXIA_APP` | The app's name. It tells the SDK's `connect()` that Lighthouse started the process. Without it, `connect()` connects over a WebSocket, as a standalone app. |
 | `GALAXIA_CLOCK_BEHIND` | If set, how many seconds the app's clock is held behind the computer's, for a test harness's fixed clock. |
-| `GALAXIA_PLATFORM_PID` | The platform's process id, for a backend run by a supervisor, whose parent process is the supervisor rather than the platform. Galaxia's hello gives it too. |
+| `GALAXIA_PLATFORM_PID` | The platform's process id, for a backend run by a supervisor, whose parent process is the supervisor rather than the platform. Lighthouse's hello gives it too. |
 
 The app's child processes inherit neither the pipes nor `GALAXIA_APP`.
 
@@ -319,7 +319,7 @@ Each kind of key's own rules are on its page: [Schedules](inside-galaxia.md#sche
 [UI extensions](ui-extensions.md#what-an-app-declares), [Context sources](context-sources.md#the-manifest),
 [Executors](executors.md#the-manifest), and [Link forms](#link-forms) above. A `[panel] slot` other than `panel`, like
 a system capability, is refused unless the app is first party. The Notepad example's `tests/apps/notepad/app.toml`, in
-Galaxia's repository, uses most of the keys.
+Lighthouse's repository, uses most of the keys.
 
 ## Context sources
 
@@ -383,20 +383,20 @@ bound to. It checks, in this order:
       `actors`.
     - `agents.transcript`: only of an attached agent, and with `transcript`.
     - `events.read` and `events.subscribe`: each type must be the app's own (`<app>.*`), a context type, one of
-      Galaxia's records about the app (`app_opened`, `app_call`, ...), or one that `reads` names.
+      Lighthouse's records about the app (`app_opened`, `app_call`, ...), or one that `reads` names.
     - `events.insert`: each event must be an object whose type is one of the app's `[[events]]` or a context type, or
       `file_touched` for an executor. A context type or `file_touched` needs `context`.
 7. **The call's own capability** (the definition's `capability`) must be in the manifest. Otherwise: `refused`.
 
 ### Files served
 
-[What Galaxia does for it](inside-galaxia.md#what-galaxia-does-for-it) lists the folders that a `Response.file_at`
+[What Lighthouse does for it](inside-galaxia.md#what-galaxia-does-for-it) lists the folders that a `Response.file_at`
 answer may serve a file from. The file is named by its absolute path, links in the path are followed, and it must be
 a regular file. Any other file is `refused`, and a path with nothing there is `not_found`.
 
 ## The test vectors
 
-Every implementation of the protocol, Galaxia's own or a server written in another language, must pass the vectors.
+Every implementation of the protocol, Lighthouse's own or a server written in another language, must pass the vectors.
 
 | Vectors | Cases |
 |---|---|
@@ -406,6 +406,6 @@ Every implementation of the protocol, Galaxia's own or a server written in anoth
 | `vectors/contributions.json` | A menu's `when` and a point's facts: whether it holds, or `refused`. A target at a point: as its handler gets it, or `invalid`. |
 | `vectors/schedules.json` | A schedule and a time, each in a named time zone: when it was last due and when it is next (clock changes included), and how it is described to the user. |
 
-Bytes in a vector are written `{"$base64": "..."}`. Galaxia runs the vectors against its Python (`galaxia_interface`)
+Bytes in a vector are written `{"$base64": "..."}`. Lighthouse runs the vectors against its Python (`galaxia_interface`)
 and its TypeScript (`@galaxia/protocol`). A case is added wherever an implementation's behavior is decided, and is
 changed only together with the rule it pins.

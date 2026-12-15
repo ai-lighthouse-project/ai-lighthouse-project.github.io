@@ -2,17 +2,17 @@
 title: Harnesses
 ---
 
-This page is for developers who work on how Galaxia runs coding agents, or who want it to run another one.
+This page is for developers who work on how Lighthouse runs coding agents, or who want it to run another one.
 
 ## What a harness is
 
 A *harness* is a coding agent's own program, such as Claude Code or Codex. It sends the conversation to a model, runs
-the tools the model calls, and keeps its own files for each session. Galaxia doesn't replace it. Galaxia starts it,
+the tools the model calls, and keeps its own files for each session. Lighthouse doesn't replace it. Lighthouse starts it,
 puts ag, its context manager, between the harness and its model, and records what each session does.
 
-Galaxia comes with five harnesses:
+Lighthouse comes with five harnesses:
 
-| Harness | Name in Galaxia | Folder | Connected to ag by | What a session is to it |
+| Harness | Name in Lighthouse | Folder | Connected to ag by | What a session is to it |
 |---|---|---|---|---|
 | Claude Code | `claude` | `claude/` | a proxy | a session |
 | Codex | `codex` | `codex/` | a proxy | a thread |
@@ -48,10 +48,10 @@ differ in both:
 
 Where a provider counts tokens, its count of each call's events replaces ag's tokenizer.
 
-## How Galaxia treats a harness
+## How Lighthouse treats a harness
 
-Every fact Galaxia learns about a harness session becomes an event in the group's log. The harness's integration
-inserts the events, and the rest of Galaxia reads only events. The principles:
+Every fact Lighthouse learns about a harness session becomes an event in the group's log. The harness's integration
+inserts the events, and the rest of Lighthouse reads only events. The principles:
 
 - **One store.** What the model was sent, its replies, the harness's side calls and what the harness's own session
   file says all become events. ag keeps its own tables only for its own work: reads, made items, preambles, polls,
@@ -60,7 +60,7 @@ inserts the events, and the rest of Galaxia reads only events. The principles:
   *Harness events*, also called records, are everything else. No policy groups them, so they never reach a context.
 - **Harness facts stand apart from ag.** What is true of a harness without ag, such as what each call is or what each
   tool does, lives in the harness's folder and imports nothing from ag.
-- **The integration writes, everything else reads.** No other part of Galaxia reads a harness's files or parses its
+- **The integration writes, everything else reads.** No other part of Lighthouse reads a harness's files or parses its
   text.
 - **Rules carry their version.** Each model call records the harness version that made it (`model_call`'s
   `version`), and the tests keep recorded fixtures for each harness version (see [Testing a harness](#testing-a-harness)).
@@ -69,14 +69,14 @@ inserts the events, and the rest of Galaxia reads only events. The principles:
 
 | Layer | Where | What it holds | What it may import |
 |---|---|---|---|
-| Harness rules | each harness folder's part modules (`info.py`, `transcript.py`, `record.py` and the rest) | facts true without ag: what each call is, which text is the harness's own, what each tool does | the standard library, Galaxia's core and utility libraries, the agent layer's model and settings, and the harness package itself; never ag (`tests/context/test_harness_kit.py` checks this) |
+| Harness rules | each harness folder's part modules (`info.py`, `transcript.py`, `record.py` and the rest) | facts true without ag: what each call is, which text is the harness's own, what each tool does | the standard library, Lighthouse's core and utility libraries, the agent layer's model and settings, and the harness package itself; never ag (`tests/context/test_harness_kit.py` checks this) |
 | ag integration | each folder's `adaptor.py` and `hook.py`, or the TypeScript plugin for OpenCode and Pi; the shared hook base in `galaxia/agents/execution/model_calls/` | event ids, the context turned back into messages (`to_messages`), the hook's flow (`ProxyHook`), the records it inserts | the harness rules, ag |
 | Policy binding | attributes of the harness's adaptor | which event type each `Kind` becomes (`event_types`, `other`), `outputs`, `accepts`, `properties`, `event_properties` | ag |
 | Readers | the agent layer and the platform | read events, draw them, send actions | the harness classes, through the registry |
 
 ## The harness folder
 
-Everything Galaxia knows about the harnesses is in one package, with one folder and one class per harness:
+Everything Lighthouse knows about the harnesses is in one package, with one folder and one class per harness:
 
 ```text
 galaxia/agents/execution/harnesses/
@@ -84,7 +84,7 @@ galaxia/agents/execution/harnesses/
                     ToolCall, ToolResult, and a Follower's Facts
   contract.py       the plugin contract: HarnessPlugin and each part's Protocol (VERSION)
   registry.py       one plugin per harness and process: built-in ones by name, your own by its settings' class
-  launching.py      the launch path (Run, Launch, launch), for agents Galaxia starts and `galaxia <harness>` alike
+  launching.py      the launch path (Run, Launch, launch), for agents Lighthouse starts and `galaxia <harness>` alike
   records.py        the records a hook inserts (model_call, reply_part, ...)
   session_files.py  the session-file watcher
   stub/             the stub harness, used in every harness's place when GALAXIA_STUB_HARNESS is set
@@ -141,7 +141,7 @@ class Claude(ClaudeLauncher, ClaudeTerminal, ClaudeRecord, ClaudeTranscript, Cla
     """Claude Code: its parts together, each of its own module."""
 ```
 
-`name` is the harness's name in Galaxia and ag. `label` is the name people see.
+`name` is the harness's name in Lighthouse and ag. `label` is the name people see.
 
 Parts may be absent. A harness that runs in no terminal here has no `terminal` part. Pi and OpenCode, whose context
 manager runs inside them, have no `calls` part. A harness whose machine tools can't go to an executor (Antigravity,
@@ -149,7 +149,7 @@ OpenCode and Pi) has no `machine` part, and its `machine_route` is `None`. Reade
 probing for methods. `contract.py` defines each part as a `Protocol`, and its `VERSION` changes whenever the contract
 does.
 
-The package offers the harnesses to the rest of Galaxia through a few names:
+The package offers the harnesses to the rest of Lighthouse through a few names:
 
 | Name | What it gives |
 |---|---|
@@ -211,7 +211,7 @@ unchanged.
 when it was stored. This matters where neighbors decide what a piece is, such as Claude Code's bare skill instructions
 after the call that loaded them.
 
-Galaxia records which harness made each call (`model_call`'s `harness`), so a harness never has to tell its own calls
+Lighthouse records which harness made each call (`model_call`'s `harness`), so a harness never has to tell its own calls
 from others'.
 
 ### Calls, parts and tool calls
@@ -230,7 +230,7 @@ from others'.
 
 The version comes from the harness's User-Agent header: `claude-cli/<v>` for Claude Code. For Codex, it is
 `codex-tui/<v>` from its terminal, `codex_exec/<v>` from `codex exec`, and `codex_galaxia/<v>` from its app server
-when Galaxia drives it.
+when Lighthouse drives it.
 
 `Part(kind, role, text, words, tool, result, cwd, opaque, detail, attachment)` is one piece of a conversation, read:
 
@@ -398,8 +398,8 @@ A session's name is kept in the harness's own store:
   `/rename <name>` for both.
 
 A running harness doesn't see a name set from outside. A running Claude Code writes the name it holds back into its
-record as the record grows, so a line added beside it lasts only until then. A Codex that Galaxia runs uses only its
-own app server (`--no-daemon`), so only its terminal's `/rename` reaches it. So when a person names an agent, Galaxia
+record as the record grows, so a line added beside it lasts only until then. A Codex that Lighthouse runs uses only its
+own app server (`--no-daemon`), so only its terminal's `/rename` reaches it. So when a person names an agent, Lighthouse
 records a `name` event by `"user"`, calls `rename`, and types the harness's `/rename` into its terminal once its turn
 is over. Typed mid-turn, the Enter could land on a permission prompt.
 
@@ -537,14 +537,14 @@ While it follows a record, the watcher also checks each running background task'
 What an executor's file tools did to files is recorded as `file_touched` events, keyed `<call>:<how>:<path>`, with
 the property `call_id` (see [Executors](executors.md)).
 
-### Events Galaxia writes itself
+### Events Lighthouse writes itself
 
-A few events record what was sent or typed to an agent through Galaxia:
+A few events record what was sent or typed to an agent through Lighthouse:
 
 | Type | Payload | What it is |
 |---|---|---|
 | `chat_sent` | `text` | a message sent from Chat; while the agent is at work, the runtime's queue holds it until the turn ends |
-| `answer_given` | `call`, `summary`, `expect` | an answer given through Galaxia to what the agent asks, and whether the harness recorded it, kept across a restart |
+| `answer_given` | `call`, `summary`, `expect` | an answer given through Lighthouse to what the agent asks, and whether the harness recorded it, kept across a restart |
 | `terminal_input` | | keys typed into the agent's terminal, one event per burst (2 s quiet): enough to check that nothing was typed since a question was asked |
 | `actor_message` | `kind`, `to`, `to_name`, `text` | a message one agent sent another (`galaxia actors send`, or `new` for a new agent started with it) |
 
@@ -580,7 +580,7 @@ running (an Esc). Once its process has ended, for example because its terminal w
 
 ## Antigravity
 
-Galaxia's support for Antigravity's CLI, `agy`, is in `galaxia/agents/execution/harnesses/agy/` and was written
+Lighthouse's support for Antigravity's CLI, `agy`, is in `galaxia/agents/execution/harnesses/agy/` and was written
 against agy 1.4.12. ag hooks agy's Gemini API route (`modelProvider: "gemini"`, `GEMINI_API_KEY`,
 `GOOGLE_GEMINI_BASE_URL`), not the Cloud Code API it calls when signed in with Google. Its calls are the public Gemini
 API's (`streamGenerateContent?alt=sse`), which the hook server's trace reads (`gemini_response`).
@@ -590,7 +590,7 @@ the conversation and the working directory. Its title call (`TITLE_PROMPT`, made
 matched to its conversation by the run (`/r/<pid>`) once its answer is back. Each part of its contents is one item
 and one event, as agy sends them back.
 
-What Galaxia supports:
+What Lighthouse supports:
 
 - **The hook and launch.** Events in, context back, `model_call`, `reply_part`, `reply_end`, `call_failed`, the title
   as `name`, the launcher, `command`, and starting in a terminal. Like Codex, agy picks its conversation's id at its
@@ -624,14 +624,14 @@ What Galaxia supports:
 Not supported yet:
 
 - agy's headless mode (`agy -p --output-format stream-json`).
-- Showing its permission prompt as waiting. Galaxia shows the agent as running while agy asks to run a command.
+- Showing its permission prompt as waiting. Lighthouse shows the agent as running while agy asks to run a command.
 - Recorded fixtures for its versions.
 
 ## Adding a harness
 
-A new harness needs no change anywhere else in Galaxia: not in the platform, and not in shared modules such as
+A new harness needs no change anywhere else in Lighthouse: not in the platform, and not in shared modules such as
 `shell.py` or the hook base. You add its folder, with its class, and its line in `HARNESSES`. Everything the rest of
-Galaxia needs to know about a harness is a field or method that every harness has, read through its class.
+Lighthouse needs to know about a harness is a field or method that every harness has, read through its class.
 
 ### Built in, or your own
 
@@ -642,7 +642,7 @@ A built-in harness is a folder in `galaxia/agents/execution/harnesses/`, with it
 HARNESSES: Dict[str, Harness] = {h.name: h for h in (Claude(), Codex(), Agy(), Pi(), Opencode())}
 ```
 
-A harness of your own needs no change to Galaxia. Name its class in a section of the home's `config.toml`:
+A harness of your own needs no change to Lighthouse. Name its class in a section of the home's `config.toml`:
 
 ```toml
 [harnesses.toy]
@@ -660,7 +660,7 @@ A harness's settings are its `[harnesses.<name>]` section laid over its class's 
 `{"command": [], "env": {}}` unless the class adds more. `command` must not be empty, and `env` must be a table.
 `setting_notes` gives a comment line for each setting, written when the section is first written out.
 
-This toy harness, from Galaxia's own tests, is enough to be listed, started headless and shown. Its messages are
+This toy harness, from Lighthouse's own tests, is enough to be listed, started headless and shown. Its messages are
 `{say}`, `{ask}`, `{look, id}` (a read), `{run, id}` (a shell command) and `{saw, id}` (a result):
 
 ```python
@@ -723,7 +723,7 @@ one: `launch` refuses a class that names none.
    `view`, and each result its `task` where it starts or stops one. Add `words` if the harness wraps the user's words,
    and `derived` for what its answers ask and the background tasks its results start.
 4. **Follow its record.** In `record.py`, implement `record_path` and `follower` if the harness keeps a record of each
-   session, and `rename` if it keeps a name Galaxia can set. Without them, Galaxia doesn't know the facts only the
+   session, and `rename` if it keeps a name Lighthouse can set. Without them, Lighthouse doesn't know the facts only the
    record carries: queued messages, questions answered in the terminal, Esc.
 5. **Run it.** In `launcher.py`, give its `defaults` and `launch(run, settings, home)`. `launch` starts anything that
    must start first, such as the hook server, and returns the command and environment for one run (a `Launch`). The
@@ -794,7 +794,7 @@ OpenCode's adaptors are TypeScript.
 
 ### What every harness can say
 
-These fields and methods are how the rest of Galaxia knows about a harness without naming it. Each has a default in
+These fields and methods are how the rest of Lighthouse knows about a harness without naming it. Each has a default in
 the bases, so a harness sets only those where it differs.
 
 How it looks, and how its terminal behaves:
@@ -815,7 +815,7 @@ What it asks the user, and when its turn is over:
 
 | Member | What it says |
 |---|---|
-| `record_ends_turns` | its record ends a turn that no model call Galaxia saw ended (Codex's rollout: a turn's `task_complete`) |
+| `record_ends_turns` | its record ends a turn that no model call Lighthouse saw ended (Codex's rollout: a turn's `task_complete`) |
 | `asks_shown_again` | a terminal opened after it asked still shows the ask; otherwise the ask is answered with a message, not its dialog's keys |
 | `messages_answer_asks` | a message typed into its terminal while it asks would answer the ask: a message then answers its plan, or waits until its question is answered |
 | `ask_says` | how a reader answers it: `plan_verb`, `plan_choices` (each a button `{id, label, title, primary}`), `plan_change` (`{label, title}`), `own_answer` |
@@ -852,7 +852,7 @@ What a run is given, and what is its own:
 | `edit_tools` | its own file-editing tools, each with the input key that names the file it writes |
 | `own_folders(env)` | the folders and files it keeps for itself (its records, settings, memory): changes there are not a session's work |
 | `memory_folder` | where it keeps its memory of a directory, as a pattern whose one group is the part named after the directory |
-| `saves`, `save_files(kind, directory, made)` | where Galaxia can save an AGENTS.md, a skill or memories for it, and the files saving writes |
+| `saves`, `save_files(kind, directory, made)` | where Lighthouse can save an AGENTS.md, a skill or memories for it, and the files saving writes |
 | `session_env` | the environment variables a session of it sets for what it runs, not passed on to another session |
 | `hooked_env` | the variables its launch points at its hook server |
 | `environment` | the variables its side of the context manager reads: `(name, default, what it does)` |

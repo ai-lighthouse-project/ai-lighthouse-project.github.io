@@ -2,12 +2,12 @@
 title: Context sources
 ---
 
-A context source is a part of an app that Galaxia asks before each model call in a group where the source is on. Its
+A context source is a part of an app that Lighthouse asks before each model call in a group where the source is on. Its
 answer is stored before the call's context is built, so the agent sees it in that call. A context source can also be
-handed agents' events as they are stored. It has no panel, and it isn't the app's backend: Galaxia's agent service runs
+handed agents' events as they are stored. It has no panel, and it isn't the app's backend: Lighthouse's agent service runs
 it as a process of its own and is its **host**.
 
-Galaxia currently runs only the context sources of [its own apps](galaxias-own-apps.md), and none of them has one yet.
+Lighthouse currently runs only the context sources of [its own apps](galaxias-own-apps.md), and none of them has one yet.
 Other apps' context sources aren't run yet, because the Apps page can't grant what they ask for.
 
 ## The manifest
@@ -36,7 +36,7 @@ reads = ["tool_call"]                    # for `watches`
 | `before_call` | Whether it is asked before each model call that has a conversation. By default, true. |
 | `texts` | Whether it is given the text of the conversation's raw part: the messages the model is sent word for word, rather than summarized. Needs capability `transcript`. By default, false. |
 | `watches` | Event types it is handed as they are stored. Each must be a type that its capability `reads` names. |
-| `default` | `"on"` to be on in every group unless turned off. Only Galaxia's own apps can use it. By default, `"off"`. |
+| `default` | `"on"` to be on in every group unless turned off. Only Lighthouse's own apps can use it. By default, `"off"`. |
 
 ## Writing one
 

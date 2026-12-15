@@ -32,10 +32,10 @@ nav:
           - docs/developers/executors.md
       - System apps:
           - docs/developers/galaxias-own-apps.md
-      - Customizing Galaxia's UI:
+      - Customizing Lighthouse's UI:
           - docs/developers/the-screens-apps.md
           - docs/developers/ui-extensions.md
-      - Working on Galaxia:
+      - Working on Lighthouse:
           - docs/developers/harnesses.md
           - docs/developers/developing-galaxia.md
 not_in_nav: |

@@ -1,23 +1,23 @@
 ---
-title: Standalone apps with Galaxia agents
+title: Standalone apps with Lighthouse agents
 ---
 
 A standalone app is a program you start yourself, such as a script, a desktop app or a program on another machine,
-that connects to Galaxia and uses its agents. This page covers writing one: setting it up, working with agents, and
-everything an app specifies. It assumes you have Galaxia installed, and have read the [Overview](writing-an-app.md)
-for what an app is. [Apps inside Galaxia](inside-galaxia.md) covers what changes when the app is installed in Galaxia.
+that connects to Lighthouse and uses its agents. This page covers writing one: setting it up, working with agents, and
+everything an app specifies. It assumes you have Lighthouse installed, and have read the [Overview](writing-an-app.md)
+for what an app is. [Apps inside Lighthouse](inside-galaxia.md) covers what changes when the app is installed in Lighthouse.
 
 ## The example: Messenger
 
-The example on this page is [Messenger](https://github.com/galaxia-hq/Galaxia/tree/main/examples/messenger), in
-Galaxia's repository: a messaging app with a window of its own, in about 400 lines of Python and 350 of HTML, CSS and
-JavaScript. It serves its own page and keeps its own messages. Connected to Galaxia, it lists the agents of its group,
+The example on this page is [Messenger](https://github.com/ai-lighthouse-project/lighthouse/tree/main/examples/messenger), in
+Lighthouse's repository: a messaging app with a window of its own, in about 400 lines of Python and 350 of HTML, CSS and
+JavaScript. It serves its own page and keeps its own messages. Connected to Lighthouse, it lists the agents of its group,
 sends an agent what the user writes to it, and gives agents tools to read and post messages. Its README says how to
 run it.
 
 ## Setup
 
-An app has two parts to set up: a manifest, which says what the app is, and a program, which connects to Galaxia and
+An app has two parts to set up: a manifest, which says what the app is, and a program, which connects to Lighthouse and
 registers what it answers.
 
 ### The manifest
@@ -32,7 +32,7 @@ description = "a simple messaging app in a window of its own: channels and direc
 instances = "one"                 # one | per-folder | per-checkout | per-repository | many
 access = "group"                  # task | group
 galaxia = "1.7"                   # the protocol version it needs
-instructions = """Messenger is the user's messaging app: a program of its own, outside Galaxia, in a window of its own.
+instructions = """Messenger is the user's messaging app: a program of its own, outside Lighthouse, in a window of its own.
 ... Answer it in Messenger with messenger_send ..."""
 
 [capabilities]
@@ -45,9 +45,9 @@ description = "A message posted in Messenger, as you: in a channel, or with no c
 input_schema = { type = "object", properties = { text = { type = "string" }, channel = { type = "string" } }, required = ["text"] }
 ```
 
-Only `name` is required. [The manifest in full](#the-manifest-in-full) lists every key. An app installed in Galaxia
-adds a `[backend]` (see [Apps inside Galaxia: the backend](inside-galaxia.md#the-backend)), and one with a panel adds a
-`[panel]` (see [Apps inside Galaxia: the panel](inside-galaxia.md#the-panel)).
+Only `name` is required. [The manifest in full](#the-manifest-in-full) lists every key. An app installed in Lighthouse
+adds a `[backend]` (see [Apps inside Lighthouse: the backend](inside-galaxia.md#the-backend)), and one with a panel adds a
+`[panel]` (see [Apps inside Lighthouse: the panel](inside-galaxia.md#the-panel)).
 
 ### The program
 
@@ -101,7 +101,7 @@ await galaxia.run(); // runs until galaxia.close()
 
 Calls to a handler that arrive before `galaxia.run()` wait for it, so register everything before you call it. In
 Python, every call is safe from any thread. In TypeScript, each call is answered on its own, so your program can ask
-Galaxia something while Galaxia waits for one of its tools to answer.
+Lighthouse something while Lighthouse waits for one of its tools to answer.
 
 ### Connecting
 
@@ -110,27 +110,27 @@ connects, and later calls return the same object.
 
 | What | Argument | Else | Else |
 |---|---|---|---|
-| Where Galaxia is | `url` | `GALAXIA_URL` | the home's `run/address.json` (in `$GALAXIA_HOME`, else `~/.galaxia`), read again on each reconnect |
+| Where Lighthouse is | `url` | `GALAXIA_URL` | the home's `run/address.json` (in `$GALAXIA_HOME`, else `~/.galaxia`), read again on each reconnect |
 | Who the app is | `manifest`: the data, an `app.toml`, or its folder | `GALAXIA_MANIFEST` | `./app.toml` |
 | Which group its instance opens in | `group` | `GALAXIA_GROUP` | the group `galaxia claude` starts in |
 | Where its window is filed in the list when it first opens | `place` | `GALAXIA_PLACE` | |
 
 An app opened per folder also passes `folder`. In Python, reading an `app.toml` needs Python 3.11. Once the program
-connects, Galaxia opens its instance, as when the user opens the app, and calls its `instances.on_open` handler.
+connects, Lighthouse opens its instance, as when the user opens the app, and calls its `instances.on_open` handler.
 
 ### Running on its own
 
-Your program runs whether or not Galaxia does:
+Your program runs whether or not Lighthouse does:
 
-- **When Galaxia can't be reached.** If Galaxia isn't running, or the connection drops, your program keeps running.
-  `galaxia.connected` is false, and any call to Galaxia raises `Gone`. The SDK keeps trying to reconnect, waiting
+- **When Lighthouse can't be reached.** If Lighthouse isn't running, or the connection drops, your program keeps running.
+  `galaxia.connected` is false, and any call to Lighthouse raises `Gone`. The SDK keeps trying to reconnect, waiting
   longer between tries. Once it's back, your instance, handlers and event followers work again without any code of
   yours. Meanwhile your app should still work on its own: Messenger stays a plain messaging app and shows its agents
   as unavailable.
-- **When your program isn't running.** Galaxia remembers the app. Agents still see its tools, and calling one returns
-  an error saying the app isn't running. To remove the app from Galaxia, use Settings → Apps.
-- **Stopping.** `galaxia.run()` keeps going, connected or not, until you call `galaxia.close()` or Galaxia refuses the
-  app, for example because its manifest asks for a capability only Galaxia's own apps have.
+- **When your program isn't running.** Lighthouse remembers the app. Agents still see its tools, and calling one returns
+  an error saying the app isn't running. To remove the app from Lighthouse, use Settings → Apps.
+- **Stopping.** `galaxia.run()` keeps going, connected or not, until you call `galaxia.close()` or Lighthouse refuses the
+  app, for example because its manifest asks for a capability only Lighthouse's own apps have.
 - **Processes your program starts.** A child process can't connect as your app: its `connect()` raises a
   `GalaxiaError` of kind `not_started`. It can only connect as a different app, with a manifest of its own.
 
@@ -138,7 +138,7 @@ Your program runs whether or not Galaxia does:
 
 If your app has its own window, such as a desktop app or a web page, pass `window=True` to `connect()`, or
 `{bundle, url}` to name the window, as Messenger names its page's `url`. When the user asks to see the app, for example
-by clicking one of its links, Galaxia calls your `instances.on_show` handler, which should bring the window to the
+by clicking one of its links, Lighthouse calls your `instances.on_show` handler, which should bring the window to the
 front:
 
 <div class="langs" markdown>
@@ -162,7 +162,7 @@ galaxia.instances.onShow((here, link) => {
 
 </div>
 
-With `launch=True`, Galaxia starts the program again, the way it was first started, when the user asks to see the app
+With `launch=True`, Lighthouse starts the program again, the way it was first started, when the user asks to see the app
 while it isn't running. To start it another way, pass `launch={command, cwd, env}`.
 
 ## Interacting with agents
@@ -181,9 +181,9 @@ actor of its group, as Messenger does.
 - **Tools.** Each `[[tools]]` entry is a tool that agents call like their own, named `<app>_<tool>`. Your program
   answers it: see [Tools](#tools).
 - **Links.** Each `[[links]]` entry is a form of `ag://<app>/<path>` link that agents can write in a reply, to point the
-  user at a place in the app. Clicking one shows the app there. For an app with its own window, Galaxia calls
+  user at a place in the app. Clicking one shows the app there. For an app with its own window, Lighthouse calls
   `on_show` (see [A window of its own](#a-window-of-its-own)).
-- **A call when it is attached.** Galaxia calls the `agents.on_attached` handler with an agent's channel when the agent
+- **A call when it is attached.** Lighthouse calls the `agents.on_attached` handler with an agent's channel when the agent
   is attached to the instance, so the app can tell it what it needs to know with `agents.tell`.
 
 ### Tools
@@ -194,7 +194,7 @@ actor of its group, as Messenger does.
   returning nothing answers "done".
 - **`caller`** says who called. `caller.channel` is the calling agent's channel, or `None` for the user. `gatherer`,
   `harness` and `folder` are its group, harness and folder. A call from the panel has the panel's id in `caller.panel`.
-- **The argument `instance`** is reserved by Galaxia. When an agent is attached to more than one instance of the app,
+- **The argument `instance`** is reserved by Lighthouse. When an agent is attached to more than one instance of the app,
   it says which one, and `here` is that instance. Don't name an argument of your own `instance`.
 
 A tool with `handled_by = "panel"` is answered by the panel: see
@@ -207,13 +207,13 @@ Make these calls on the instance's object, `here` (see [Calls](#calls)). The las
 | Call | What it does | Its answer | Needs |
 |---|---|---|---|
 | `agents.tell(text, channel=None)` | Adds `text` to the context of the attached agents, or of one. Starts no turn. See [Telling agents](#telling-agents). | none | `context` |
-| `agents.send(channel, text)` | Sends the agent a message, as the user does from Chat. It starts the agent's turn, or waits for the current turn to end. | `{channel}`, as soon as Galaxia has the message, not the agent's reply | `message_agents`; for an actor not attached, `message_actors` |
+| `agents.send(channel, text)` | Sends the agent a message, as the user does from Chat. It starts the agent's turn, or waits for the current turn to end. | `{channel}`, as soon as Lighthouse has the message, not the agent's reply | `message_agents`; for an actor not attached, `message_actors` |
 | `agents.start(text, name=, harness=, model=, folder=, attach=True)` | Starts a new agent in the group, with `text` as its first message. `harness` is one of `agents.harnesses()`. | its channel | `message_agents`; with `attach=False`, `message_actors` |
 | `agents.answer(channel, call, choice)` | Answers what the agent asks, as the user would. See [Answering what an agent asks](#answering-what-an-agent-asks). | none | as `send` |
 | `agents.interrupt(channel)` | Stops the agent's turn, as Esc does. | none | as `send` |
 | `agents.attach(channel)`, `agents.detach(channel)` | Attaches an agent of the group to the instance, or detaches it. | none | none |
 | `agents.attached()` | The attached agents. | their channels | none |
-| `agents.list(all=False)` | The attached agents, as Galaxia's list shows them: `channel`, `name`, `avatar`, `folder`, `status`, `hue`, `said` (the first line of the user's latest message to it), `last` (when it last did something), `harness` and `role`. With `all=True`, every actor of the group. | a list | with `all`, `actors` |
+| `agents.list(all=False)` | The attached agents, as Lighthouse's list shows them: `channel`, `name`, `avatar`, `folder`, `status`, `hue`, `said` (the first line of the user's latest message to it), `last` (when it last did something), `harness` and `role`. With `all=True`, every actor of the group. | a list | with `all`, `actors` |
 | `agents.state(channel)` | What the agent is doing now (below). | its state | for an agent not attached, `actors` |
 | `agents.states(all=False)` | Each attached agent's state as it changes. With `all=True`, every actor's. | a stream of `{channel, state}` | with `all`, `actors` |
 | `agents.transcript(channel, after=0)` | What an attached agent said and did after a given row of the group's log. | `{items: [{row_id, type, parts}]}` | `transcript` |
@@ -221,7 +221,7 @@ Make these calls on the instance's object, `here` (see [Calls](#calls)). The las
 
 An agent's state is `{status, turn_over, asking, failing, stopped, name}`:
 
-- `status` is the word Galaxia's list shows: `starting`, `running`, `asking`, `idle`, `background`, `building`,
+- `status` is the word Lighthouse's list shows: `starting`, `running`, `asking`, `idle`, `background`, `building`,
   `finished`, `error` or `closed`.
 - `turn_over` is true once its turn has ended.
 - `asking` is what it is asking the user, or nothing. See [Answering what an agent asks](#answering-what-an-agent-asks).
@@ -229,7 +229,7 @@ An agent's state is `{status, turn_over, asking, failing, stopped, name}`:
 
 ### How agents respond
 
-`agents.send` and `agents.start` return as soon as Galaxia has the message. The agent replies later, in its own turn,
+`agents.send` and `agents.start` return as soon as Lighthouse has the message. The agent replies later, in its own turn,
 and the app can get the reply in one of three ways:
 
 1. **Through one of the app's tools.** The app's instructions tell agents to reply with one of its tools, so the reply
@@ -285,7 +285,7 @@ it as the user would, with a `choice` that fits its `kind`:
 | `question` | Answers to one or more questions, each with options | `{"answers": [{"options": [0], "text": None}]}`: for each question, the indexes of the options picked, from 0, or a free-text answer in `text` |
 | `menu` | A pick in a menu that its terminal shows | `{"pick": 0}`: the index of the option picked, from 0 |
 
-Galaxia refuses a choice that doesn't fit the question.
+Lighthouse refuses a choice that doesn't fit the question.
 
 <div class="langs" markdown>
 
@@ -353,14 +353,14 @@ await here.agents.send(channel, "The note 'milk' is due.", { kind: "reminder", f
 
 </div>
 
-Galaxia refuses a kind that the manifest doesn't declare. A `context_stream` event that the app inserts can say the
+Lighthouse refuses a kind that the manifest doesn't declare. A `context_stream` event that the app inserts can say the
 same, with `said: {kind, fields}` in its payload.
 
 ### Agents' edits
 
 An app that keeps files open, such as an editor, can stop agents from changing them under the user:
 
-- Galaxia calls the `edits.guard` handler before an agent edits a file with its own tools. It returns why the agent
+- Lighthouse calls the `edits.guard` handler before an agent edits a file with its own tools. It returns why the agent
   must not edit the file now, or nothing. It needs capability `edit_guard`.
 - `here.edits.check(path, caller)` asks whether an agent may change a file now, by the same guard its own edit tools
   are held to. Call it before changing a file on an agent's behalf, as in one of the app's tools, with the tool call's
@@ -368,14 +368,14 @@ An app that keeps files open, such as an editor, can stop agents from changing t
 
 ## The manifest in full
 
-These tables list every key of `app.toml`, grouped by what it specifies. Only `name` is required. Galaxia refuses a key
+These tables list every key of `app.toml`, grouped by what it specifies. Only `name` is required. Lighthouse refuses a key
 it doesn't know, rather than skipping it.
 
 ### Who the app is
 
 | Key | Meaning |
 |---|---|
-| `name` | The app's name, in lower-case letters, digits and `_`. Its tools are named `<name>_<tool>` and its events `<name>.<what>`. Required. It can't be the name of an app installed in Galaxia. |
+| `name` | The app's name, in lower-case letters, digits and `_`. Its tools are named `<name>_<tool>` and its events `<name>.<what>`. Required. It can't be the name of an app installed in Lighthouse. |
 | `label` | The name the user sees. By default, its `name`. |
 | `version` | The app's own version. |
 | `description` | What the app is, in a few words. |
@@ -427,8 +427,8 @@ it doesn't know, rather than skipping it.
 
 | Keys | Described in |
 |---|---|
-| `[backend]`, `[[schedules]]` | [Apps inside Galaxia: the backend](inside-galaxia.md#the-backend) |
-| `[panel]`, `[[handles]]` | [Apps inside Galaxia: the panel](inside-galaxia.md#the-panel) |
+| `[backend]`, `[[schedules]]` | [Apps inside Lighthouse: the backend](inside-galaxia.md#the-backend) |
+| `[panel]`, `[[handles]]` | [Apps inside Lighthouse: the panel](inside-galaxia.md#the-panel) |
 | `[[commands]]`, `[[menus]]`, `[[badges]]`, `[[status]]` | [UI extensions](ui-extensions.md) |
 | `[context_source]` | [Context sources](context-sources.md) |
 | `[executor]` | [Executors](executors.md) |
@@ -437,13 +437,13 @@ it doesn't know, rather than skipping it.
 
 ### How a manifest is checked
 
-Galaxia checks a manifest each time it reads it, and refuses one that is wrong, saying where, as in
+Lighthouse checks a manifest each time it reads it, and refuses one that is wrong, saying where, as in
 `app.toml: tools[0].name: ...`. Besides each key's type, it checks that:
 
-- the protocol that `galaxia` asks for is one this Galaxia runs;
+- the protocol that `galaxia` asks for is one this Lighthouse runs;
 - no name is given twice: tools, event types, an event's properties, link forms and settings;
 - a tool's name as agents see it (`<app>_<tool>`) is at most 64 characters;
-- for an app installed in Galaxia, a tool the backend answers has a `[backend]`, and one the panel answers has a
+- for an app installed in Lighthouse, a tool the backend answers has a `[backend]`, and one the panel answers has a
   `[panel]`;
 - the files it names (`[panel] entry`, `mark`, `instructions_file`, `tools_file`) exist in the app's folder;
 - `asked.pattern` is a regular expression, `replaces` doesn't name the app itself, and each setting's `default` is a
@@ -465,7 +465,7 @@ The calls are generated from the protocol's definition (in Python, `galaxia_app/
 | `notices` | `send` and `clear`: notifications to the user. Needs capability `notify`. |
 | `instances` | `close`: ends the instance, as when the user closes it. |
 | `settings` | `get` |
-| `panels` | `tell` and `count`, for an app with a panel. See [Apps inside Galaxia: the panel](inside-galaxia.md#the-programs-side). |
+| `panels` | `tell` and `count`, for an app with a panel. See [Apps inside Lighthouse: the panel](inside-galaxia.md#the-programs-side). |
 | `docs` | The files shared live, edited by the user, the agents and the app together. Needs capability `docs`. See [An editor of the shared files](inside-galaxia.md#an-editor-of-the-shared-files). |
 | `edits` | `check`. See [Agents' edits](#agents-edits). |
 | `machines` | `port`: a port on the instance's machine, or on another, reachable from here. Needs capability `machines`. |
@@ -478,7 +478,7 @@ The unbound `galaxia` object has what belongs to the app as a whole:
 - `data.home()`: the home's folder;
 - `settings.get()` and `events.on(...)`;
 - `status.set(...)`, for a [status item](ui-extensions.md) in the top bar;
-- `machines.list()`, `machines.add(...)` and `machines.remove(...)`: the machines Galaxia reaches, with capability
+- `machines.list()`, `machines.add(...)` and `machines.remove(...)`: the machines Lighthouse reaches, with capability
   `machines`;
 - `galaxia.app`, `galaxia.label`, `galaxia.connected`, and in TypeScript `galaxia.protocol`.
 
@@ -533,7 +533,7 @@ These are all the handlers a program can register. Each gets `here`, the instanc
 | `edits.guard` | `fn(here, path, caller)`, returning why the agent must not edit the file, or nothing | An agent is about to edit a file with its own tools. Needs capability `edit_guard`. |
 | `takes_over` | `fn(instance)`, returning how much it wants the instance | An instance of an app it `replaces` is open. |
 | `commands.handle(name)` | `fn(target)` | The user picks one of the app's commands. See [UI extensions](ui-extensions.md). |
-| `requests.get(path)` and the other routes, `panels.on_open`, `panels.on_close` | | The app's panel asks something, or opens or closes. See [Apps inside Galaxia: the panel](inside-galaxia.md#the-programs-side). |
+| `requests.get(path)` and the other routes, `panels.on_open`, `panels.on_close` | | The app's panel asks something, or opens or closes. See [Apps inside Lighthouse: the panel](inside-galaxia.md#the-programs-side). |
 | `native.on_link` | `fn(link)` | The desktop app connects to the native pages a panel keeps. See [Native views](inside-galaxia.md#native-views). |
 
 A handler that raises a `GalaxiaError` answers with that error's kind, and a tool's error reaches the agent as an error
@@ -576,17 +576,17 @@ program reconnects. It stops when its instance closes.
 
 `galaxia.settings.get()` returns `{name: value}` for each of the manifest's `[[settings]]`: the user's value, or else
 its `from_config` value or its default. The Apps page shows the settings in the app's details and checks each value
-against its type. When the user changes a setting, Galaxia calls the `settings.on_change` handler with all of them.
+against its type. When the user changes a setting, Lighthouse calls the `settings.on_change` handler with all of them.
 
 ## Access control
 
-Galaxia controls two things: which agents may use an app, and what the app may do.
+Lighthouse controls two things: which agents may use an app, and what the app may do.
 
 **Which agents may use it.** The manifest's `access` says who may use an instance: `"task"`, the agents in its task, or
 `"group"`, every agent of its group. A coordinator agent may use every instance of the groups it is over, either way.
 
 **What it may do.** An app may always read and insert its own events and answer its own tools. Anything more needs a
-capability, declared in the manifest's `[capabilities]`. Galaxia checks every call from the program and the panel
+capability, declared in the manifest's `[capabilities]`. Lighthouse checks every call from the program and the panel
 against them, and refuses a call the app may not make. [The capability check](app-protocol.md#the-capability-check) in
 the app protocol gives the exact rules.
 
@@ -605,21 +605,21 @@ the app protocol gives the exact rules.
 | `files` | Read files in its agents' folders. |
 | `commands` | Run commands. |
 | `processes` | Run processes of its own under its machine's supervisor, which keep running while the app restarts. |
-| `machines` | Add and remove the machines Galaxia reaches, and reach their ports from here (`machines.*`). |
+| `machines` | Add and remove the machines Lighthouse reaches, and reach their ports from here (`machines.*`). |
 | `agent_files` | Read and change its agents' files, wherever each agent's executor runs. |
 
 For a call about an agent, the capability needed depends on whether the agent is attached to the instance: see the last
 column of [What an app can do with agents](#what-an-app-can-do-with-agents).
 
 The system tier's capabilities (`chat`, `home`, `organize`, `layout`, `config`, `manage_apps`, `notifications` and
-`contributions`) are for [Galaxia's own apps](galaxias-own-apps.md) alone. Galaxia refuses any other app that asks for
+`contributions`) are for [Lighthouse's own apps](galaxias-own-apps.md) alone. Lighthouse refuses any other app that asks for
 one.
 
 ## Testing
 
-`FakeGalaxia` gives your handlers an in-memory Galaxia, in the test's own process. It checks every call against the
-app's manifest, as Galaxia does, and records what the app did. Keep the registrations in a function of their own,
-`setup(galaxia)`, apart from `connect()`, so that a test can call it with the fake's object. Galaxia's test apps
+`FakeGalaxia` gives your handlers an in-memory Lighthouse, in the test's own process. It checks every call against the
+app's manifest, as Lighthouse does, and records what the app did. Keep the registrations in a function of their own,
+`setup(galaxia)`, apart from `connect()`, so that a test can call it with the fake's object. Lighthouse's test apps
 Notepad (`tests/apps/notepad/`, Python) and Memo (`tests/apps/memo/`, TypeScript) are set up this way:
 
 <div class="langs" markdown>
@@ -664,13 +664,13 @@ await fake.close();
   (with `panel=` to ask as a panel would), `json`, `guard`, `takes_over`, `native`, `panel_open`, `panel_close`,
   `set_settings`, `reattach` and `command`.
 - It answers every call and records what the app did: the rows it stored, what it told agents, its notices, the
-  messages it sent, every call, and the calls Galaxia would have refused.
+  messages it sent, every call, and the calls Lighthouse would have refused.
 - Pass `FakeGalaxia(setup, data=..., home=...)` the folders that `setup` itself reads.
 
-[Testing an app](testing-an-app.md) covers the rest: tests against a real Galaxia, a panel's unit tests, and browser
+[Testing an app](testing-an-app.md) covers the rest: tests against a real Lighthouse, a panel's unit tests, and browser
 tests.
 
 ## Protocol versions
 
 The app protocol's current version is 1.11. Name the version your app needs in its manifest, as `galaxia = "1.11"`.
-A Galaxia that speaks an older version, or another major version, refuses the app and says why.
+A Lighthouse that speaks an older version, or another major version, refuses the app and says why.

@@ -2,20 +2,20 @@
 title: Overview
 ---
 
-A Galaxia app is a program with a manifest. It connects to Galaxia, offers tools to agents, messages them, and adds
+A Lighthouse app is a program with a manifest. It connects to Lighthouse, offers tools to agents, messages them, and adds
 what it knows to their context. An app can run in two ways:
 
 - **Standalone:** a program you start yourself, such as a script, a desktop app or a program on another machine. It
-  uses Galaxia's agents, with the context of everything else the user does in Galaxia, without running agents or
-  managing their context itself. [Standalone apps with Galaxia agents](standalone-apps.md) is the main guide: setting
+  uses Lighthouse's agents, with the context of everything else the user does in Lighthouse, without running agents or
+  managing their context itself. [Standalone apps with Lighthouse agents](standalone-apps.md) is the main guide: setting
   an app up, working with agents, and everything an app specifies.
-- **Inside Galaxia:** installed in Galaxia, the same program becomes the app's backend, which Galaxia starts and keeps
-  running, and the app can show a panel beside the agents' conversations. [Apps inside Galaxia](inside-galaxia.md) covers
+- **Inside Lighthouse:** installed in Lighthouse, the same program becomes the app's backend, which Lighthouse starts and keeps
+  running, and the app can show a panel beside the agents' conversations. [Apps inside Lighthouse](inside-galaxia.md) covers
   only what changes, so read the main guide first.
 
 Some apps play a special part: [context sources](context-sources.md) add to agents' context before each model call,
 and [executors](executors.md) run agents' commands and file tools. Any app can also add commands, menu items and
-badges to Galaxia's own screen: see [UI extensions](ui-extensions.md).
+badges to Lighthouse's own screen: see [UI extensions](ui-extensions.md).
 
 ## What an app is
 
@@ -24,19 +24,19 @@ An app has up to three parts:
 | Part | What it is | When it is needed |
 |---|---|---|
 | The manifest, `app.toml` | What the app is, what it gives agents, and what it may do. | Always. |
-| The program | The app's code, in Python or TypeScript. A standalone app's program is one you run. Inside Galaxia, it is the app's backend, which Galaxia runs. | For anything that runs on the computer, such as its tools. An app whose panel answers all its tools needs none. |
-| The panel | A web page that Galaxia shows in a task. See [Apps inside Galaxia: the panel](inside-galaxia.md#the-panel). | For anything the user sees in Galaxia. |
+| The program | The app's code, in Python or TypeScript. A standalone app's program is one you run. Inside Lighthouse, it is the app's backend, which Lighthouse runs. | For anything that runs on the computer, such as its tools. An app whose panel answers all its tools needs none. |
+| The panel | A web page that Lighthouse shows in a task. See [Apps inside Lighthouse: the panel](inside-galaxia.md#the-panel). | For anything the user sees in Lighthouse. |
 
-The program and the panel use the same `galaxia` object. Galaxia's app interface defines it once, as data: every call,
+The program and the panel use the same `galaxia` object. Lighthouse's app interface defines it once, as data: every call,
 the wire format, the manifest's format and the capability rules, with test vectors for them.
 [The app protocol](app-protocol.md) is its specification. The libraries:
 
-- **Python:** `galaxia_app`, which with `galaxia_interface` makes up the Python SDK. It is installed with Galaxia. To
-  install it on its own from a checkout of Galaxia, run `pip install galaxia/sdk`. Your program imports only
+- **Python:** `galaxia_app`, which with `galaxia_interface` makes up the Python SDK. It is installed with Lighthouse. To
+  install it on its own from a checkout of Lighthouse, run `pip install galaxia/sdk`. Your program imports only
   `galaxia_app`.
-- **TypeScript:** `@galaxia/app`, built on `@galaxia/protocol`. For now it is a package in Galaxia's own workspace, so
-  your program builds against a checkout of Galaxia.
-- **The panel:** the panel kit, which Galaxia serves to every panel. See
+- **TypeScript:** `@galaxia/app`, built on `@galaxia/protocol`. For now it is a package in Lighthouse's own workspace, so
+  your program builds against a checkout of Lighthouse.
+- **The panel:** the panel kit, which Lighthouse serves to every panel. See
   [The panel library](inside-galaxia.md#the-panel-library).
 
 ### Python and TypeScript
