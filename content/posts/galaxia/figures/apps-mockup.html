@@ -1469,7 +1469,7 @@ button { font: inherit; color: inherit; }
   // an agent on its own: one step, its Chat
   SOLO.forEach((t) => {
     t.tour = t.lead
-      ? [{ at: '.gx-folder', place: 'right',
+      ? [{ at: `.gx-folder[data-folder="${t.folder}"]`, place: 'right',   // its own folder, not the list's first
           say: `<b>${t.agent.name}</b> is a long coding task. Its agent started three subagents, filed in the folder <b>${t.folder}</b>, and coordinates them: it checks their work and keeps them out of each other’s way.` }]
       : t.sub
         ? [{ at: '.ch-box input', place: 'top',
