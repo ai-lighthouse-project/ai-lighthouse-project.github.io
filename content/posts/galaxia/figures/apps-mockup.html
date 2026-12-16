@@ -1581,13 +1581,11 @@ button { font: inherit; color: inherit; }
     { say: '<b>Welcome to Lighthouse.</b> This is a clickable mockup. Open an app from the App Dock, or an agent in the list.' },
     { at: '.nt-apps', say: 'You can click one of these to open an app, with its own agent.', place: 'bottom' },
     { at: '.gx-dock', place: 'right',
-      say: 'These are your <b>apps</b>, in the App Dock, each with its own agent. An app usually has built-in ways to reach its agent' },
+      say: 'These are your <b>apps</b>, in the App Dock, each with its own agent. An app usually has built-in ways to reach its agent.' },
     { at: ['.gx-row[data-id="q20"]', '.gx-fold[data-folder="SQLBench 200"]'], span: true, place: 'right',
       say: 'These are <b>agents</b> without an app, in the group <b>sqlbench</b>. <b>Question 20 gold query</b> works on its own; a long coding task works with the subagents it started, filed in a folder. You talk to them in their Chat.' },
-    { at: '.gx-side', place: 'right',
-      say: 'The Paper news agent read today’s 327 new papers and picked these 3. Above each title it says why, from what the group’s other agents know about the project.' },
     { at: ['.gx-dock-app[data-id="notes"]', '.gx-dock-app[data-id="latex"]', '.gx-dock-app[data-id="slack"]'], place: 'right',
-      say: 'For example, what you write in notes can reach agent working on a latex file or an agent you\'re responding with on slack. Click any app or agent to try it.' },
+      say: 'What you write in <b>Notes</b> can reach the agent working on a <b>LaTeX</b> file, or the agent you’re responding with on <b>Slack</b>. Click any app or agent to try it.' },
   ];
   let bubble, ring, tourRaf, rings = [];   // rings: one per element of a step that points at several
   const ACT = /\b(click|press|select|open|point at|pick|type|drag|choose|mark)\b/i;   // a step the reader does
@@ -3889,7 +3887,7 @@ systems' scores to rise under a measure that runs the queries.
     },
     tour: [
       { at: '.pn-pp .pn-why', place: 'bottom',
-        say: 'The Paper news agent read today’s 327 new papers and picked these 3 for Sam. Above each title it says why, from what the group’s other agents know about the project.' },
+        say: 'The Paper news agent read today’s 327 new papers and picked these 3. Above each title it says why, from what the group’s other agents know about the project.' },
     ],
   });
 })();
