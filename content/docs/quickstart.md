@@ -25,7 +25,7 @@ python3 -m venv .venv
 ```
 
 The commands below assume `lighthouse` is on your `PATH`: run `source .venv/bin/activate` first, or use
-`.venv/bin/galaxia`.
+`.venv/bin/lighthouse`.
 
 ## Set the Gatherer's model
 

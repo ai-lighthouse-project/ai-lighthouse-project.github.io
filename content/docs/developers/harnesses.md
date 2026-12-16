@@ -87,7 +87,7 @@ galaxia/agents/execution/harnesses/
   launching.py      the launch path (Run, Launch, launch), for agents Lighthouse starts and `lighthouse <harness>` alike
   records.py        the records a hook inserts (model_call, reply_part, ...)
   session_files.py  the session-file watcher
-  stub/             the stub harness, used in every harness's place when GALAXIA_STUB_HARNESS is set
+  stub/             the stub harness, used in every harness's place when LIGHTHOUSE_STUB_HARNESS is set
   claude/           one folder per harness:
     __init__.py       its class, combining its parts
     info.py, launcher.py, terminal.py, transcript.py, record.py, calls.py, files.py, machine.py
@@ -889,5 +889,5 @@ Several tests hold the harnesses to this design:
   It then starts it headless, with a fake ag, and checks that its messages and calls show in the transcript's parts
   and its commands and files in Chat.
 
-Set `GALAXIA_STUB_HARNESS` to run the stub (`stub/`) in every harness's place, in tests, test homes or a dry run on a
+Set `LIGHTHOUSE_STUB_HARNESS` to run the stub (`stub/`) in every harness's place, in tests, test homes or a dry run on a
 copied home. Nothing real is then started or resumed.

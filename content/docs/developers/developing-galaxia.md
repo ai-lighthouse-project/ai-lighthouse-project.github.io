@@ -117,15 +117,15 @@ Your own home, `~/.lighthouse` (or `~/.galaxia` from before the rename), holds y
 scratch home instead, named with `--home` before the command (see [The lighthouse command](../cli.md)):
 
 ```sh
-.venv/bin/galaxia --home /tmp/scratch-home start --port 4700
-.venv/bin/galaxia --home /tmp/scratch-home stop --all
+.venv/bin/lighthouse --home /tmp/scratch-home start --port 4700
+.venv/bin/lighthouse --home /tmp/scratch-home stop --all
 ```
 
 The home's supervisor (`galaxia/core/supervisor/`) runs the platform's processes: the agent service, which holds the
 agents' terminals and starts the context server and the hook servers, and the web server, which runs on Node. When
 the home's folder is deleted, the supervisor stops everything it runs.
 
-Set `GALAXIA_STUB_HARNESS=1` to run a stub in place of every harness, so that no real agent is started or resumed. A
+Set `LIGHTHOUSE_STUB_HARNESS=1` to run a stub in place of every harness, so that no real agent is started or resumed. A
 home with a `copy.json` file in it, which marks it as a copy of another home, always uses the stub.
 
 ### The lighthouse command
