@@ -8,7 +8,7 @@ theirs alone: they may draw in the screen's own places, and they may use the **s
 own apps may make.
 
 An app is one of Lighthouse's own (first party) when Lighthouse reads it from its own folder directly inside that `apps/`
-folder. A test can make an app first party by putting its folder in a folder that `GALAXIA_FIRST_PARTY_APPS` names.
+folder. A test can make an app first party by putting its folder in a folder that `LIGHTHOUSE_FIRST_PARTY_APPS` names.
 Lighthouse's own apps can't be uninstalled.
 
 The apps that draw the screen, the places they draw in, and how to change one are described in
@@ -44,18 +44,18 @@ says.
 | `contributions` | Drawing other apps' [UI extensions](ui-extensions.md). `contributions.watch` streams every app's UI extensions, as they change. `commands.run(app, command, target)` runs a command the user picked, and is refused unless the app offers that command there and `target` has the point's shape. |
 
 The system tier isn't part of the protocol: none of it is in the protocol's schema, the SDKs' public types or
-`galaxia.d.ts`. It can change in any commit, because its only callers are built and tested with it in Lighthouse's
+`lighthouse.d.ts`. It can change in any commit, because its only callers are built and tested with it in Lighthouse's
 repository.
 
 ## Using it
 
-A first-party app reaches the system tier through `galaxia_app.system` in Python and `@galaxia/app/system` in
+A first-party app reaches the system tier through `lighthouse_app.system` in Python and `@lighthouse/app/system` in
 TypeScript. These are typed separately, so other apps' types don't show them:
 
 <div class="langs" markdown>
 
 ```python
-from galaxia_app import system
+from lighthouse_app import system
 
 pane = system.at(here)
 for item in pane.agents.view(channel):
@@ -63,7 +63,7 @@ for item in pane.agents.view(channel):
 ```
 
 ```ts
-import { system } from "@galaxia/app/system";
+import { system } from "@lighthouse/app/system";
 
 const pane = system.at(here);
 for await (const item of pane.agents.view(channel)) draw(item);
@@ -71,11 +71,11 @@ for await (const item of pane.agents.view(channel)) draw(item);
 
 </div>
 
-For system calls bound to no instance, a backend uses `system.of(galaxia)`, and each call names its agent's `group`.
+For system calls bound to no instance, a backend uses `system.of(lighthouse)`, and each call names its agent's `group`.
 Chat, whose panels are bound to no instance, makes its calls this way. In a panel, the system tier is
-`galaxia.system`, declared in `galaxia-system.d.ts` beside `galaxia.d.ts`.
+`lighthouse.system`, declared in `lighthouse-system.d.ts` beside `lighthouse.d.ts`.
 
 A snapshot is a standalone page of Lighthouse with a home's data inside it, and no server behind it. A first-party panel
 shown in one, such as the Sidebar, needs a snapshot build. That build connects with `snapshotConnect`, from
-`@galaxia/kit/snapshot`, to a fake Lighthouse given the snapshot's home. The snapshot's page answers what the panel asks
+`@lighthouse/kit/snapshot`, to a fake Lighthouse given the snapshot's home. The snapshot's page answers what the panel asks
 of Lighthouse's page.

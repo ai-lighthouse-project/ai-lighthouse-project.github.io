@@ -60,17 +60,17 @@ Lighthouse checks these entries in the manifest:
 <div class="langs" markdown>
 
 ```python
-@galaxia.commands.handle("tidy")
+@lighthouse.commands.handle("tidy")
 def tidy(target):                       # what it was picked on: {"point": "actor.row", "channel": ..., "group": ...}
-    galaxia.status.set("kept", text="4 notes", tip="kept today")                 # the app's own: no instance
-    galaxia.at(instance).badges.set("notes", target["channel"], value="4")     # an attached agent (any, with `actors`)
+    lighthouse.status.set("kept", text="4 notes", tip="kept today")                 # the app's own: no instance
+    lighthouse.at(instance).badges.set("notes", target["channel"], value="4")     # an attached agent (any, with `actors`)
 ```
 
 ```ts
-galaxia.commands.handle("tidy", async (target) => {
+lighthouse.commands.handle("tidy", async (target) => {
   // what it was picked on: {point: "actor.row", channel, group}
-  await galaxia.status.set("kept", { text: "4 notes", tip: "kept today" }); // the app's own: no instance
-  await galaxia.at(instance).badges.set("notes", target.channel, { value: "4" }); // an attached agent (any, with `actors`)
+  await lighthouse.status.set("kept", { text: "4 notes", tip: "kept today" }); // the app's own: no instance
+  await lighthouse.at(instance).badges.set("notes", target.channel, { value: "4" }); // an attached agent (any, with `actors`)
 });
 ```
 
@@ -87,7 +87,7 @@ galaxia.commands.handle("tidy", async (target) => {
   A badge stays until it is set again or the instance closes. Setting no value takes it off.
 - **`status.set(item, text, tip)`** belongs to the app as a whole, not to an instance. The item shows once it has text,
   40 characters at most. Setting no text hides it.
-- **The panel** has `galaxia.badges.set` and `galaxia.status.set` too.
+- **The panel** has `lighthouse.badges.set` and `lighthouse.status.set` too.
 
 In a test, `fake.command(name, target)` runs a command as if the user picked it, and is refused where the manifest
 doesn't offer it. `fake.badges` and `fake.status` hold what the app set.
@@ -145,4 +145,4 @@ A command, badge or status item may name one of Lighthouse's icons: `bell`, `che
 - The user is shown each UI extension, in words, before the app is installed.
 
 The apps that draw extension points, and run the commands the user picks there, use the system tier's
-`contributions` capability. See [The system tier](galaxias-own-apps.md#the-system-tier).
+`contributions` capability. See [The system tier](lighthouses-own-apps.md#the-system-tier).

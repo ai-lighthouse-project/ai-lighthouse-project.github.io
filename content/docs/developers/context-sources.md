@@ -7,7 +7,7 @@ answer is stored before the call's context is built, so the agent sees it in tha
 handed agents' events as they are stored. It has no panel, and it isn't the app's backend: Lighthouse's agent service runs
 it as a process of its own and is its **host**.
 
-Lighthouse currently runs only the context sources of [its own apps](galaxias-own-apps.md), and none of them has one yet.
+Lighthouse currently runs only the context sources of [its own apps](lighthouses-own-apps.md), and none of them has one yet.
 Other apps' context sources aren't run yet, because the Apps page can't grant what they ask for.
 
 ## The manifest
@@ -40,17 +40,17 @@ reads = ["tool_call"]                    # for `watches`
 
 ## Writing one
 
-A context source is written in Python, with `galaxia_app.context_source`, which uses only the standard library:
+A context source is written in Python, with `lighthouse_app.context_source`, which uses only the standard library:
 
 ```python
-from galaxia_app.context_source import ContextSource, run
+from lighthouse_app.context_source import ContextSource, run
 
 class Mine(ContextSource):
     def before_call(self, call):         # call.group, .agent, .conversation, .folder, .since, .texts, .reset
         return [...]                     # events: {"type", "id", "payload", "text"?, "properties"?}
 
     def watched(self, events):           # the `watches` types, in batches, oldest first
-        self.galaxia.events.insert([...])
+        self.lighthouse.events.insert([...])
 
 if __name__ == "__main__":
     run(Mine)
@@ -64,7 +64,7 @@ if __name__ == "__main__":
   the group, unless they name an agent's channel.
 - **`watched(events)`** is handed the `watches` types as they are stored, in batches, oldest first.
 - **`started()`** and **`stopping()`** are called as it starts and before it stops.
-- **`self.galaxia.events`** reaches its host: `insert(events, group)` stores events, checked as its answers are, and
+- **`self.lighthouse.events`** reaches its host: `insert(events, group)` stores events, checked as its answers are, and
   `query(...)` reads the watched types.
 - If `before_call` is asked about a conversation it knows nothing of, as after a restart, it raises `NeedReset`.
   Nothing is stored, and the next call gives it the conversation's whole raw part.
@@ -74,6 +74,6 @@ if __name__ == "__main__":
 - All of a group's context sources are asked together, and waited for 200 ms at most. A source that answers late is
   then asked without waiting, until it answers in time again, and its late answer is stored for the next call.
 - An error is skipped, and never fails a model call. Three crashes in a minute turn the source off.
-- The host starts it as `python -m galaxia_app.context_source --folder <app> --entry <module:Class> --socket <path>
+- The host starts it as `python -m lighthouse_app.context_source --folder <app> --entry <module:Class> --socket <path>
   --name <app>`. It serves a Unix socket, with one JSON message per line. The module's documentation describes this
   protocol.

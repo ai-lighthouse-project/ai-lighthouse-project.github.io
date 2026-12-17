@@ -64,8 +64,7 @@ the [desktop app](#the-desktop-app). The first start takes a little longer, sinc
 | `--port N` | Serve the page on port `N` instead of 4200. |
 | `--no-open` | Start Lighthouse without opening it anywhere. |
 
-Lighthouse keeps everything in its home folder, `~/.lighthouse` (`~/.galaxia` on a computer that ran it before the
-rename to Lighthouse). To change it, set `LIGHTHOUSE_HOME`, or pass
+Lighthouse keeps everything in its home folder, `~/.lighthouse`. To change it, set `LIGHTHOUSE_HOME`, or pass
 `--home DIR` before your commands (`lighthouse --home DIR start`).
 
 The first start also installs Lighthouse's [apps](#the-apps) in the background.
@@ -94,7 +93,7 @@ lighthouse claude "Add a README to this project"
 
 Use `lighthouse codex`, `lighthouse antigravity`, `lighthouse opencode` or `lighthouse pi` for the other coding agents. To
 choose the group, put `--group NAME` before the agent's name (`lighthouse --group backend codex`). Closing the terminal
-doesn't stop the actor: agents are persistent unless closed within galaxia.
+doesn't stop the actor: agents are persistent unless closed within Lighthouse.
 
 ## Work across apps
 

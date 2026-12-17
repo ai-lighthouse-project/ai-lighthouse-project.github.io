@@ -24,20 +24,20 @@ nav:
       - Writing an app:
           - docs/developers/writing-an-app.md
           - docs/developers/standalone-apps.md
-          - docs/developers/inside-galaxia.md
+          - docs/developers/inside-lighthouse.md
           - docs/developers/testing-an-app.md
           - docs/developers/app-protocol.md
       - Apps for agents:
           - docs/developers/context-sources.md
           - docs/developers/executors.md
       - System apps:
-          - docs/developers/galaxias-own-apps.md
+          - docs/developers/lighthouses-own-apps.md
       - Customizing Lighthouse's UI:
           - docs/developers/the-screens-apps.md
           - docs/developers/ui-extensions.md
       - Working on Lighthouse:
           - docs/developers/harnesses.md
-          - docs/developers/developing-galaxia.md
+          - docs/developers/developing-lighthouse.md
 not_in_nav: |
   /posts/**
 plugins: []

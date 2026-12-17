@@ -3,9 +3,9 @@ title: The lighthouse command
 ---
 
 Here is a reference sheet for Lighthouse commands. 
-`lighthouse` (or `galaxia`, its name before the rename) starts and stops Lighthouse, changes its settings, starts actors in your terminal, and lets an actor reach
+`lighthouse` starts and stops Lighthouse, changes its settings, starts actors in your terminal, and lets an actor reach
 the others from its shell. Every command works on one **home**, the folder where Lighthouse keeps everything:
-`~/.lighthouse` by default (`~/.galaxia` on a computer that ran Lighthouse before its rename), or the folder in
+`~/.lighthouse` by default, or the folder in
 `LIGHTHOUSE_HOME`, or one given with `--home DIR` before the command
 (`lighthouse --home DIR start`).
 
@@ -29,7 +29,7 @@ the others from its shell. Every command works on one **home**, the folder where
 |---|---|
 | `lighthouse claude [what to ask]` | Starts a Claude Code actor in the current folder, attached to your terminal. Closing the terminal detaches it, and the actor keeps working. `codex`, `antigravity`, `opencode` and `pi` start the other harnesses. |
 | `lighthouse attach <actor>` | Attaches your terminal to a running actor. Ctrl-\ detaches. |
-| `galaxia actors ...` | Lists the other actors of the group, messages one, starts a new one, or messages the coordinator agent. Works from an actor's shell or yours. See [Actors and coordinator agents](#actors-and-coordinator-agents). |
+| `lighthouse agents ...` | Lists the other actors of the group, messages one, starts a new one, or messages the coordinator agent. Works from an actor's shell or yours. See [Actors and coordinator agents](#actors-and-coordinator-agents). |
 | `lighthouse groups ...` | Lists the groups and changes them: moving an actor or a folder, merging and renaming groups. |
 | `lighthouse tasks [path]` | Lists the folders, tasks, actors and apps, browsed like a directory. |
 
@@ -80,16 +80,16 @@ These go before the harness's name: `lighthouse --group docs claude`.
 
 ## Actors and coordinator agents
 
-Every actor is told about the others in its group and about `galaxia actors`, which it can run in its shell:
+Every actor is told about the others in its group and about `lighthouse agents`, which it can run in its shell:
 
 ```sh
-galaxia actors                         # the other actors of this group
-galaxia actors show 1a2b3c4d           # what one was asked, said last, changed
-galaxia actors who src/app.py          # which actors changed a file lately
-galaxia actors send 1a2b3c4d "..."     # a message, typed into its conversation
-galaxia actors new --subagent "..."    # a new actor for part of its task
-galaxia actors wait 1a2b3c4d           # until it is done; its final reply
-galaxia actors send coordinator "..."  # to the coordinator agent over it
+lighthouse agents                         # the other actors of this group
+lighthouse agents show 1a2b3c4d           # what one was asked, said last, changed
+lighthouse agents who src/app.py          # which actors changed a file lately
+lighthouse agents send 1a2b3c4d "..."     # a message, typed into its conversation
+lighthouse agents new --subagent "..."    # a new actor for part of its task
+lighthouse agents wait 1a2b3c4d           # until it is done; its final reply
+lighthouse agents send coordinator "..."  # to the coordinator agent over it
 ```
 
 A **coordinator agent** coordinates the actors in a folder of the list, in a group, or in every group. Start one
@@ -107,7 +107,7 @@ files or its task, it stops and tells the coordinator agent, which decides who d
   log.db                the log: every event of every group
   agents/               the agent layer's databases and the actors' logs
   apps/                 the apps installed, each with its data
-  galaxia.db            the platform's records of groups and actors
+  lighthouse.db            the platform's records of groups and actors
   app_settings.json     what you chose for each app on the Apps page
   machines.json         the other machines the home runs commands on
   run/                  what a running home has: sockets, process ids
@@ -142,9 +142,9 @@ model**.
 
 | Key | What it is |
 |---|---|
-| `model` | `claude-code/<model>` or `codex/<model>` for a coding agent running on your own login (Codex needs `pip install -e ".[codex]"`), or any other `provider/model` through [LiteLLM](https://docs.litellm.ai/docs/providers), such as `gemini/gemini-3.8-flash`. `GALAXIA_LLM_MODEL` overrides it. |
-| `api_base` | For LiteLLM: a LiteLLM proxy, or any OpenAI-compatible endpoint. `GALAXIA_LLM_URL` overrides it. |
-| `key_env` | For LiteLLM: the environment variable holding the key. Without it, the key is the provider's own variable, such as `GEMINI_API_KEY`. `GALAXIA_LLM_KEY` overrides it. |
+| `model` | `claude-code/<model>` or `codex/<model>` for a coding agent running on your own login (Codex needs `pip install -e ".[codex]"`), or any other `provider/model` through [LiteLLM](https://docs.litellm.ai/docs/providers), such as `gemini/gemini-3.8-flash`. `LIGHTHOUSE_LLM_MODEL` overrides it. |
+| `api_base` | For LiteLLM: a LiteLLM proxy, or any OpenAI-compatible endpoint. `LIGHTHOUSE_LLM_URL` overrides it. |
+| `key_env` | For LiteLLM: the environment variable holding the key. Without it, the key is the provider's own variable, such as `GEMINI_API_KEY`. `LIGHTHOUSE_LLM_KEY` overrides it. |
 
 ### `[context.policies.<name>]`
 
@@ -152,7 +152,7 @@ A policy a group can use besides the built-in one. It can be the built-in policy
 
 ```toml
 [context.policies.pcm_small]
-class = "galaxia.agents.context.policies.proactive_context_manager:ProactiveContextManager"
+class = "lighthouse.agents.context.policies.proactive_context_manager:ProactiveContextManager"
 [context.policies.pcm_small.options]
 max_context_tokens = 100000
 ```

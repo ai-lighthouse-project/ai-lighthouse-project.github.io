@@ -9,7 +9,7 @@ palette and each panel's frame.
 
 There are two ways to customize Lighthouse's UI:
 
-- **Change one of these apps.** They are [Lighthouse's own apps](galaxias-own-apps.md), written like any other app but
+- **Change one of these apps.** They are [Lighthouse's own apps](lighthouses-own-apps.md), written like any other app but
   with access to the system tier. Changing one means changing Lighthouse: see [Changing one](#changing-one).
 - **Add to them from any app** with [UI extensions](ui-extensions.md): commands in their menus and in the command
   palette, badges on agents' rows, and items in the top bar. These apps draw them, each at its own
@@ -34,7 +34,7 @@ that holds one app, the second one found is marked broken and doesn't open. [Set
 ## The apps
 
 For each app, this section gives what it draws, what the user can set in it, which extension points it draws, and
-the system capabilities it uses (see [The system tier](galaxias-own-apps.md#the-system-tier)). Each panel is written in
+the system capabilities it uses (see [The system tier](lighthouses-own-apps.md#the-system-tier)). Each panel is written in
 TypeScript with React, in `apps/<name>/panel/src/`.
 
 ### The Sidebar
@@ -140,13 +140,13 @@ extension points:
 
 These apps are part of Lighthouse, and an installed app with the same name never takes one's place. To change one:
 
-1. Work in a checkout of Lighthouse, as [Developing Lighthouse](developing-galaxia.md#set-up-a-checkout) describes, and run
+1. Work in a checkout of Lighthouse, as [Developing Lighthouse](developing-lighthouse.md#set-up-a-checkout) describes, and run
    Lighthouse from it.
 2. Change the app in `apps/<name>/`: its panel in `panel/src/`, its backend in `backend/src/` if it has one, and its
    manifest, `app.toml`.
 3. Build it. When Lighthouse starts, it rebuilds any panel or backend that is older than its source.
-   `node build.mjs --if-needed` builds it right away (see [The build](developing-galaxia.md#the-build)).
+   `node build.mjs --if-needed` builds it right away (see [The build](developing-lighthouse.md#the-build)).
 
 Each panel is a package of the front end's workspace, built with Vite into its `dist/`. It depends only on the
-workspace's packages, `@galaxia/kit`, `@galaxia/ui`, `@galaxia/tokens` and `@galaxia/protocol`, never on the page's
+workspace's packages, `@lighthouse/kit`, `@lighthouse/ui`, `@lighthouse/tokens` and `@lighthouse/protocol`, never on the page's
 own modules. It is linted, typechecked and tested with the rest of the workspace.

@@ -43,11 +43,11 @@ backend of Lighthouse's test app Notepad (`tests/apps/notepad/`), cut down, and 
 
 ```python
 # notepad/backend.py
-from galaxia_app import connect
+from lighthouse_app import connect
 
 
-def setup(galaxia):                         # a test calls it with FakeGalaxia's object
-    @galaxia.tools.handle("add")
+def setup(lighthouse):                         # a test calls it with FakeLighthouse's object
+    @lighthouse.tools.handle("add")
     def add(here, args, caller):
         here.events.insert([{"type": "notepad.added", "payload": {"text": args["text"]},
                              "properties": {"by": caller.channel or "user"}}])
@@ -55,19 +55,19 @@ def setup(galaxia):                         # a test calls it with FakeGalaxia's
 
 
 if __name__ == "__main__":
-    galaxia = connect()                     # no arguments: Lighthouse started it
-    setup(galaxia)
-    galaxia.run()                           # returns when Lighthouse closes the connection
+    lighthouse = connect()                     # no arguments: Lighthouse started it
+    setup(lighthouse)
+    lighthouse.run()                           # returns when Lighthouse closes the connection
     # clean up here
 ```
 
 ```ts
 // src/backend.ts
-import type { Galaxia } from "@galaxia/app";
+import type { Lighthouse } from "@lighthouse/app";
 
-export function setup(galaxia: Galaxia): void {
-  // a test calls it with FakeGalaxia's object
-  galaxia.tools.handle("add", async (here, args, caller) => {
+export function setup(lighthouse: Lighthouse): void {
+  // a test calls it with FakeLighthouse's object
+  lighthouse.tools.handle("add", async (here, args, caller) => {
     await here.events.insert([
       { type: "memo.added", payload: { text: args.text }, properties: { by: caller.channel || "user" } },
     ]);
@@ -76,12 +76,12 @@ export function setup(galaxia: Galaxia): void {
 }
 
 // src/main.ts: what the manifest's command runs, once built
-import { connect } from "@galaxia/app";
+import { connect } from "@lighthouse/app";
 import { setup } from "./backend.ts";
 
-const galaxia = await connect(); // no arguments: Lighthouse started it
-setup(galaxia);
-await galaxia.run(); // returns when Lighthouse closes the connection
+const lighthouse = await connect(); // no arguments: Lighthouse started it
+setup(lighthouse);
+await lighthouse.run(); // returns when Lighthouse closes the connection
 // clean up here
 ```
 
@@ -89,7 +89,7 @@ await galaxia.run(); // returns when Lighthouse closes the connection
 
 ### How it runs
 
-- **Ending:** when Lighthouse closes the connection, `galaxia.run()` returns. A TypeScript backend should then release
+- **Ending:** when Lighthouse closes the connection, `lighthouse.run()` returns. A TypeScript backend should then release
   whatever keeps Node running, such as a server or an interval (`unref()` a timer that shouldn't keep it alive).
   Otherwise Lighthouse ends the process 5 seconds later.
 - **Reattaching:** the backend keeps running while Lighthouse itself restarts, and Lighthouse then attaches to it again
@@ -142,14 +142,14 @@ it is done:
 <div class="langs" markdown>
 
 ```python
-@galaxia.schedules.on("digest")
+@lighthouse.schedules.on("digest")
 def digest(due):
     if not send_digest():
         return 600                     # try again in 10 minutes
 ```
 
 ```ts
-galaxia.schedules.on("digest", async (due) => {
+lighthouse.schedules.on("digest", async (due) => {
   if (!(await sendDigest())) return 600; // try again in 10 minutes
 });
 ```
@@ -157,7 +157,7 @@ galaxia.schedules.on("digest", async (due) => {
 </div>
 
 Lighthouse refuses a manifest that gives a schedule's name twice, an `every` under one minute, or an unknown time zone. A
-unit test runs a schedule with `FakeGalaxia`'s `scheduled(name, due)`.
+unit test runs a schedule with `FakeLighthouse`'s `scheduled(name, due)`.
 
 ### Packaging a Python backend
 
@@ -166,15 +166,15 @@ manifest's command run the module (`python -m notepad.backend`). Its modules the
 its process and in its tests.
 
 List the backend's dependencies in `pyproject.toml` under `[project] dependencies`, or in a `requirements.txt`. Leave
-out `galaxia_app`: Lighthouse gives each app its own copy.
+out `lighthouse_app`: Lighthouse gives each app its own copy.
 
-When an app with dependencies is installed, it gets its own environment at `<folder>/.venv`, with `galaxia_app`,
-`galaxia_interface` and the app's dependencies. An app laid out as a package is also installed in that environment, as
+When an app with dependencies is installed, it gets its own environment at `<folder>/.venv`, with `lighthouse_app`,
+`lighthouse_interface` and the app's dependencies. An app laid out as a package is also installed in that environment, as
 `pip install -e .` would. An app with no dependencies runs on Lighthouse's own Python.
 
 ### Packaging a TypeScript backend
 
-A TypeScript backend runs as one built file. Its build bundles the program and everything it imports, `@galaxia/app`
+A TypeScript backend runs as one built file. Its build bundles the program and everything it imports, `@lighthouse/app`
 included, into one ES module for Node. The manifest's command runs that file on the Node found on the PATH (version 22
 or newer). Memo's `build.mjs` is a dozen lines of rolldown, and any bundler that targets Node will do.
 
@@ -184,7 +184,7 @@ that can't be bundled, such as a native addon, isn't supported.
 
 ### Installing
 
-- **While developing,** add the folder that holds the app to `GALAXIA_APPS_PATH` and restart Lighthouse.
+- **While developing,** add the folder that holds the app to `LIGHTHOUSE_APPS_PATH` and restart Lighthouse.
 - **To install** the app, run `lighthouse apps install <folder | git URL>` or use the Apps page in Settings. Either one
   shows what the app may do and asks first, then copies the app to `<home>/apps/<name>`, where `<home>` is Lighthouse's
   home (by default `~/.lighthouse`).
@@ -203,16 +203,16 @@ Besides the [unit tests](standalone-apps.md#testing) every app has, you can chec
 <div class="langs" markdown>
 
 ```sh
-python -m galaxia_app.conformance --app . -- python -m notepad.backend
+python -m lighthouse_app.conformance --app . -- python -m notepad.backend
 ```
 
 ```sh
-python -m galaxia_app.conformance --app . -- node dist/backend.mjs
+python -m lighthouse_app.conformance --app . -- node dist/backend.mjs
 ```
 
 </div>
 
-- **Against a real Lighthouse,** `galaxia.testing` runs the manifest's command on a test home of its own.
+- **Against a real Lighthouse,** `lighthouse.testing` runs the manifest's command on a test home of its own.
 
 [Testing an app](testing-an-app.md) describes both.
 
@@ -232,7 +232,7 @@ the files of the panel's folder.
 | `[panel] entry` | The panel's page, a file in the app's folder. |
 | `[panel] compact` | When minimized, the panel draws a small form of its own. See [Minimized](#minimized). |
 | `[panel] popups` | The names of the popups the panel opens. See [Popups](#popups). |
-| `[panel] slot` | Where the panel draws. The default, `"panel"`, is a panel in a task. The other slots are the screen's own places, for [Lighthouse's own apps](galaxias-own-apps.md) only. |
+| `[panel] slot` | Where the panel draws. The default, `"panel"`, is a panel in a task. The other slots are the screen's own places, for [Lighthouse's own apps](lighthouses-own-apps.md) only. |
 | `[[tools]]` with `handled_by = "panel"` | A tool that the panel answers. See [Tools the panel answers](#tools-the-panel-answers). |
 | `[[handles]]` | An intent the app takes for the given `types`. With `intent = "open-file"` and `types = ["text/markdown"]`, Markdown files open in this app's panel. See [Intents, links and notices](#intents-links-and-notices). |
 | `[[links]]` | The forms of `ag://<app>/<path>` link that open the panel there. See [Intents, links and notices](#intents-links-and-notices). |
@@ -264,39 +264,39 @@ about = "A note: its number, the first 1."
 The panel is a page on the app's own origin. It connects with the panel kit:
 
 ```html
-<link rel="stylesheet" href="/_galaxia/kit.css">    <!-- the theme's colors -->
-<script src="/_galaxia/kit.js"></script>
-<script src="/_galaxia/galaxia.js"></script>
+<link rel="stylesheet" href="/_lighthouse/kit.css">    <!-- the theme's colors -->
+<script src="/_lighthouse/kit.js"></script>
+<script src="/_lighthouse/lighthouse.js"></script>
 <script>
 (async () => {
-  const galaxia = await Galaxia.connect();             // bound to the panel's instance: galaxia.instance
-  galaxia.events.on(["notepad.added"], draw);          // past events first, then each new one
-  galaxia.tools.handle("picked", () => picked || "the user has picked no note");
-  galaxia.ui.onMessage((m) => show(m));                // what the program's panels.tell sends
-  galaxia.intents.on("open-file", (d) => open(d.path));
-  galaxia.links.onOpen((form, values, part) => goTo(values.n));
-  galaxia.settings.onChange((s) => remindAfter(s.remind_after));
-  await galaxia.events.insert([{ type: "notepad.added", payload: { text }, properties: { by: "user" } }]);
-  await galaxia.agents.tell(`added a note: ${text}`, { author: "the user" });
+  const lighthouse = await Lighthouse.connect();             // bound to the panel's instance: lighthouse.instance
+  lighthouse.events.on(["notepad.added"], draw);          // past events first, then each new one
+  lighthouse.tools.handle("picked", () => picked || "the user has picked no note");
+  lighthouse.ui.onMessage((m) => show(m));                // what the program's panels.tell sends
+  lighthouse.intents.on("open-file", (d) => open(d.path));
+  lighthouse.links.onOpen((form, values, part) => goTo(values.n));
+  lighthouse.settings.onChange((s) => remindAfter(s.remind_after));
+  await lighthouse.events.insert([{ type: "notepad.added", payload: { text }, properties: { by: "user" } }]);
+  await lighthouse.agents.tell(`added a note: ${text}`, { author: "the user" });
 })();
 </script>
 ```
 
-### The panel's galaxia object
+### The panel's lighthouse object
 
-The panel's `galaxia` object has the program's calls under the same names, in camelCase (`docs.clearZone`), with
+The panel's `lighthouse` object has the program's calls under the same names, in camelCase (`docs.clearZone`), with
 optional parameters in one object after the required ones. A few calls belong to the program alone, such as
 `panels.tell` and `data.folder`. The panel also has calls of its own:
 
-- `galaxia.request(path, body?, { method, query, keepalive })`, `galaxia.stream(path, query?)` and
-  `galaxia.url(path, query?)` reach the app's program. See [Asking the program](#asking-the-program).
-- `galaxia.events.on(types, fn, { channel, after })` follows events. It keeps its place and subscribes again whenever
+- `lighthouse.request(path, body?, { method, query, keepalive })`, `lighthouse.stream(path, query?)` and
+  `lighthouse.url(path, query?)` reach the app's program. See [Asking the program](#asking-the-program).
+- `lighthouse.events.on(types, fn, { channel, after })` follows events. It keeps its place and subscribes again whenever
   the panel reconnects, as after Lighthouse restarts. It returns `{ close(), position }`.
-- `galaxia.has(name)` says whether a call is available here. Use it for the desktop app's calls, such as
+- `lighthouse.has(name)` says whether a call is available here. Use it for the desktop app's calls, such as
   `ui.nativePlace` and `ui.spellingCheck`. Name the call in camelCase or as the definition does (`ui.native_place`).
-- `galaxia.origin` is Lighthouse's own origin. Load Lighthouse's images from it, such as an actor's avatar
+- `lighthouse.origin` is Lighthouse's own origin. Load Lighthouse's images from it, such as an actor's avatar
   (`/avatars/<name>.svg`) or an app's mark (`/apps/mark/<app>.svg`).
-- The page's own calls are under `galaxia.ui`:
+- The page's own calls are under `lighthouse.ui`:
     - `selection` (the agent in focus), `theme` and `actors` are streams that start with the current value. `actors`
       lists the group's actors as Lighthouse's list shows them, and needs capability `actors`.
     - `focus` focuses an attached agent's message box. `show` shows an actor's Chat, and needs capability
@@ -318,35 +318,35 @@ The program answers its panel's requests with routes, and is told as its panels 
 <div class="langs" markdown>
 
 ```python
-from galaxia_app import Invalid
+from lighthouse_app import Invalid
 
-@galaxia.requests.get("notes/<n>")
+@lighthouse.requests.get("notes/<n>")
 def note(here, query, n):                      # GET: the data is the query
     return {"n": int(n)}                       # sent as JSON
 
-@galaxia.requests.post("remind")
+@lighthouse.requests.post("remind")
 def remind(here, body, request):               # POST: the data is the JSON body
     after = float(body.get("after", 5))
     if after < 0:
         raise Invalid("after: seconds")        # 400 {"error": "invalid", "message": "after: seconds"}
     return {"in": after}
 
-@galaxia.requests.post("image", raw=True)
+@lighthouse.requests.post("image", raw=True)
 def image(here, data):                         # the body's bytes
     return keep(data)
 ```
 
 ```ts
-import { Invalid } from "@galaxia/app";
+import { Invalid } from "@lighthouse/app";
 
-galaxia.requests.get("notes/<n>", (here, query, { n }) => ({ n: Number(n) })); // GET: the data is the query
-galaxia.requests.post("remind", (here, body: { after?: number }, values, request) => {
+lighthouse.requests.get("notes/<n>", (here, query, { n }) => ({ n: Number(n) })); // GET: the data is the query
+lighthouse.requests.post("remind", (here, body: { after?: number }, values, request) => {
   // POST: the data is the JSON body
   const after = body.after ?? 5;
   if (after < 0) throw new Invalid("after: seconds"); // 400 {"error": "invalid", "message": "after: seconds"}
   return { in: after };
 });
-galaxia.requests.post("image", (here, data: Uint8Array) => keep(data), { raw: true }); // the body's bytes
+lighthouse.requests.post("image", (here, data: Uint8Array) => keep(data), { raw: true }); // the body's bytes
 ```
 
 </div>
@@ -368,14 +368,14 @@ A route returns JSON or a `Response`. A raised error answers with its status, as
 | `Refused` | 403 |
 | `NotFound` | 404 |
 | `Busy` | 409 |
-| any other `GalaxiaError` | 500 |
+| any other `LighthouseError` | 500 |
 
 ### Answers that are not JSON
 
 | Answer | What it is |
 |---|---|
 | `Response.file_at(...)` | A file on disk. For an installed app, Lighthouse serves it, with ranges (see [What Lighthouse does for it](#what-lighthouse-does-for-it)). For a standalone app, the SDK sends the file's bytes. |
-| `Response.stream(items)` | A stream of frames. Each frame is `(head, data)`, a JSON object and bytes or nothing, or a head alone. The panel reads it with `galaxia.stream` over its own connection to Lighthouse, so the stream doesn't hold one of the six HTTP connections a browser allows per origin. |
+| `Response.stream(items)` | A stream of frames. Each frame is `(head, data)`, a JSON object and bytes or nothing, or a head alone. The panel reads it with `lighthouse.stream` over its own connection to Lighthouse, so the stream doesn't hold one of the six HTTP connections a browser allows per origin. |
 | `Response.events(items)` | Server-sent events, each `(name, value)`. |
 | `Response.chunks(items)` | A body, piece by piece. |
 
@@ -385,17 +385,17 @@ a stream of frames:
 <div class="langs" markdown>
 
 ```python
-from galaxia_app import Response
+from lighthouse_app import Response
 
-@galaxia.requests.get("frames")
+@lighthouse.requests.get("frames")
 def frames(here, query):
     return Response.stream(({"n": i}, render(i)) for i in range(10))
 ```
 
 ```ts
-import { Response } from "@galaxia/app";
+import { Response } from "@lighthouse/app";
 
-galaxia.requests.get("frames", () =>
+lighthouse.requests.get("frames", () =>
   Response.stream(Array.from({ length: 10 }, (_, i) => [{ n: i }, render(i)])), // any iterable, or async iterable
 );
 ```
@@ -409,28 +409,28 @@ it goes away: closed, reloaded, or navigated away. A panel's requests carry its 
 calls in `caller.panel`, so the program can track what each panel has open and forget it when the panel goes.
 
 `here.panels.tell(message)` sends a message to every open panel of the instance, which receives it with
-`galaxia.ui.onMessage`. `here.panels.count()` says how many panels are open.
+`lighthouse.ui.onMessage`. `here.panels.count()` says how many panels are open.
 
 ### Asking the program
 
-The panel asks its program with `galaxia.request`, which names the panel and its instance, and returns the JSON answer:
+The panel asks its program with `lighthouse.request`, which names the panel and its instance, and returns the JSON answer:
 
 ```js
-const { notes } = await galaxia.request("count");
-await galaxia.request("remind", { after: 5 });                   // a body: POST (or { method: "PUT" })
-await galaxia.request("image", file);                            // a Blob, ArrayBuffer or typed array: its bytes
-await galaxia.request("remind", { after: -1 }).catch((e) => e.kind);   // "invalid"; e.message, e.status
-for await (const { head, data } of galaxia.stream("frames")) draw(head.n, data);   // data: a Uint8Array, or null
+const { notes } = await lighthouse.request("count");
+await lighthouse.request("remind", { after: 5 });                   // a body: POST (or { method: "PUT" })
+await lighthouse.request("image", file);                            // a Blob, ArrayBuffer or typed array: its bytes
+await lighthouse.request("remind", { after: -1 }).catch((e) => e.kind);   // "invalid"; e.message, e.status
+for await (const { head, data } of lighthouse.stream("frames")) draw(head.n, data);   // data: a Uint8Array, or null
 ```
 
 `keepalive` lets a last request outlive the page, such as a save as the panel closes.
 
 What the panel's page loads by itself, such as an `<img src>`, a download link or a video, can't use
-`galaxia.request`. `galaxia.url(path, query?)` gives the URL of the program's `path` for the panel's instance:
+`lighthouse.request`. `lighthouse.url(path, query?)` gives the URL of the program's `path` for the panel's instance:
 
 ```js
-img.src = galaxia.url(`file/${encodeURIComponent(name)}`);       // the route "file/<name>"
-link.href = galaxia.url("export", { dl: 1 });                    // with a query
+img.src = lighthouse.url(`file/${encodeURIComponent(name)}`);       // the route "file/<name>"
+link.href = lighthouse.url("export", { dl: 1 });                    // with a query
 ```
 
 A request made this way names no panel. If a page the program serves needs its relative URLs to resolve under its
@@ -442,7 +442,7 @@ instead. That reaches the same route.
 A tool with `handled_by = "panel"` is answered from what the panel shows, such as the note the user has picked:
 
 ```js
-galaxia.tools.handle("picked", (args, caller) => picked || "the user has picked no note");
+lighthouse.tools.handle("picked", (args, caller) => picked || "the user has picked no note");
 ```
 
 The handler returns text, `{content, isError}`, or a promise of either. A call to a tool that the panel has no handler
@@ -452,12 +452,12 @@ for fails at once.
 
 Three handlers open the panel at something:
 
-- **Intents,** for the manifest's `[[handles]]`: `galaxia.intents.on(kind, fn)` is called with what is asked for, such
-  as `{path}` for `open-file`. To ask for one, call `galaxia.ui.intent(...)`, and the app that handles it opens.
+- **Intents,** for the manifest's `[[handles]]`: `lighthouse.intents.on(kind, fn)` is called with what is asked for, such
+  as `{path}` for `open-file`. To ask for one, call `lighthouse.ui.intent(...)`, and the app that handles it opens.
 - **Links,** for the manifest's `[[links]]`: when the user clicks a link of one of the app's forms, such as
-  `ag://notepad/note/3#milk`, the panel is shown, then `galaxia.links.onOpen(fn)` is called as `fn(form, values, part)`.
-  `galaxia.ui.link(href)` opens any app's link.
-- **Notices:** `galaxia.notices.onOpen(fn)` is called as `fn(where, id)` when the user clicks one of the instance's
+  `ag://notepad/note/3#milk`, the panel is shown, then `lighthouse.links.onOpen(fn)` is called as `fn(form, values, part)`.
+  `lighthouse.ui.link(href)` opens any app's link.
+- **Notices:** `lighthouse.notices.onOpen(fn)` is called as `fn(where, id)` when the user clicks one of the instance's
   notifications.
 
 A call that arrives before the panel has registered its handler waits until it has, as when clicking a link opened the
@@ -469,15 +469,15 @@ Lighthouse serves the panel library on every app's origin. It is part of the pro
 
 | Path | What it is |
 |---|---|
-| `/_galaxia/galaxia.js` | The panel kit: `Galaxia.connect()`. Its types are in `/_galaxia/galaxia.d.ts`. |
-| `/_galaxia/kit.js` | `agKit`: `el(tag, attrs, ...kids)`, `ago(t)` and `patch(box, kids)`. Its types are in `/_galaxia/kit.d.ts`. |
-| `/_galaxia/kit.css` | Lighthouse's theme colors (`var(--ink)`, `var(--surface)`, ...), light and dark, and a terminal's: `--term-bg`, `--term-ink`, its 16 colors (`--ansi-black` to `--ansi-bright-white`) and its selection (`--ansi-selection`). |
+| `/_lighthouse/lighthouse.js` | The panel kit: `Lighthouse.connect()`. Its types are in `/_lighthouse/lighthouse.d.ts`. |
+| `/_lighthouse/kit.js` | `agKit`: `el(tag, attrs, ...kids)`, `ago(t)` and `patch(box, kids)`. Its types are in `/_lighthouse/kit.d.ts`. |
+| `/_lighthouse/kit.css` | Lighthouse's theme colors (`var(--ink)`, `var(--surface)`, ...), light and dark, and a terminal's: `--term-bg`, `--term-ink`, its 16 colors (`--ansi-black` to `--ansi-bright-white`) and its selection (`--ansi-selection`). |
 
-These files come from the `@galaxia/kit` package in Lighthouse's workspace, which also has a `FakeGalaxia` for a panel's
+These files come from the `@lighthouse/kit` package in Lighthouse's workspace, which also has a `FakeLighthouse` for a panel's
 unit tests (see [Panel unit tests](testing-an-app.md#panel-unit-tests)).
 
 Any other library, such as a Markdown renderer, a sanitizer or an editor, is the app's own. Bundle it in the panel's
-folder, or have the program serve it, as galaxia-fileedit does.
+folder, or have the program serve it, as lighthouse-fileedit does.
 
 Esc, and keys with Ctrl or ⌘ that the panel doesn't handle, go on to Lighthouse's page. The page draws a × over the
 panel's top right corner, and a minimize button beside it where the panel can be minimized. A bar along the panel's top
@@ -492,17 +492,17 @@ beside it past its minimum size. Panels side by side are minimized together.
 The panel is told its mode, first the current one and then each change:
 
 ```js
-galaxia.ui.mode((mode) => document.body.classList.toggle("compact", mode === "compact"));   // "whole" | "compact"
+lighthouse.ui.mode((mode) => document.body.classList.toggle("compact", mode === "compact"));   // "whole" | "compact"
 ```
 
 - **With a small form** (`[panel] compact = true`), the panel stays drawn when minimized, at the height it asks for.
-  Call `galaxia.ui.compactHeight(px)` as the small form's content changes. It returns the height given, between 28 and
+  Call `lighthouse.ui.compactHeight(px)` as the small form's content changes. It returns the height given, between 28 and
   240. The page draws the restore button and the × to the right of the small form. Notepad's small form shows how many
   notes it has, and the latest two.
 - **Without a small form,** the page shows a one-line bar in the panel's place: the app's mark (or its initial), its
   name, and how many of the instance's notices are open. The panel's frame is kept out of sight, so it comes back at
   once, with its state and scroll position.
-- `galaxia.ui.setMode("whole" | "compact")` asks for either mode, as the panel's button would. The layout's rules still
+- `lighthouse.ui.setMode("whole" | "compact")` asks for either mode, as the panel's button would. The layout's rules still
   apply, and it returns the mode the panel now has.
 
 ### Popups
@@ -512,7 +512,7 @@ The page places it outside the panel, over everything else, as a hover card or a
 manifest (`[panel] popups = ["notes"]`) and open it from the panel:
 
 ```js
-const card = await galaxia.ui.popup("notes", {
+const card = await lighthouse.ui.popup("notes", {
   anchor: { x, y, w, h },        // in the panel's coordinates; none: the whole panel
   place: "below",                // or "above"; the other side if it has more room
   width: [220, 320],             // a number, or [least, most]: the most that fits the window
@@ -526,14 +526,14 @@ card.onClose((why) => {});              // "esc" | "away" | "hover" | "closed" |
 card.close();
 ```
 
-In the popup's own page, `Galaxia.connect()` resolves once the page has opened it, with `galaxia.popup` set. In a
-panel, `galaxia.popup` is `null`.
+In the popup's own page, `Lighthouse.connect()` resolves once the page has opened it, with `lighthouse.popup` set. In a
+panel, `lighthouse.popup` is `null`.
 
 ```js
-const galaxia = await Galaxia.connect();
-if (galaxia.popup) {                                   // its name; its other end is the panel that opened it
-  galaxia.popup.onMessage((m) => draw(m.notes));       // messages sent earlier are held for the first listener
-  list.onclick = (i) => galaxia.popup.post({ pick: i });
+const lighthouse = await Lighthouse.connect();
+if (lighthouse.popup) {                                   // its name; its other end is the panel that opened it
+  lighthouse.popup.onMessage((m) => draw(m.notes));       // messages sent earlier are held for the first listener
+  list.onclick = (i) => lighthouse.popup.post({ pick: i });
 }
 ```
 
@@ -542,14 +542,14 @@ if (galaxia.popup) {                                   // its name; its other en
 - A popup is as tall as its body, margins included, within the range asked for. Let its body grow with its content.
 - One popup is open at a time. Opening another closes it, and so does its panel being minimized, closed or hidden.
 - A popup has the page's `ui` calls (`focus`, `show`, `intent`, `link` and the theme) and its program's requests
-  (`galaxia.request`, `stream` and `url`). It has no connection of its own, so it is never one of the instance's
+  (`lighthouse.request`, `stream` and `url`). It has no connection of its own, so it is never one of the instance's
   panels. For anything else, it asks the panel that opened it.
 - In the desktop app, a popup over a native page, such as the Browser's, shows once that page has been replaced by its
   still picture (see [Native views](#native-views)).
 
 ### Dragging
 
-`galaxia.ui.drag(item, x, y)`, called while a press is held (on `pointerdown`, or a move after it), drags `item` out of
+`lighthouse.ui.drag(item, x, y)`, called while a press is held (on `pointerdown`, or a move after it), drags `item` out of
 the panel. The page draws the item's label under the pointer, and the call resolves with where it went:
 `{dropped: true, on: "page" | <app>}`, or `{dropped: false}`. An item is `{kind, label?, ...}`:
 
@@ -561,13 +561,13 @@ the panel. The page draws the item's label under the pointer, and the call resol
 | `text` | `text` |
 | `<app>.<what>` | the app's own |
 
-`galaxia.ui.onDrop((item, x, y) => took)` takes what is dropped on the panel, and returns whether it took it. A drop can
+`lighthouse.ui.onDrop((item, x, y) => took)` takes what is dropped on the panel, and returns whether it took it. A drop can
 come from another panel's drag or from the page, such as an actor's row in the list. Nothing can be dropped on a panel
 with no `onDrop` handler. The page itself takes an actor (it shows it), and a link or a file (it opens it, as a click
 would).
 
 For a drag inside the panel, such as moving a bar or a row, follow the press with
-`galaxia.ui.followPress(el, ev, { move, end })`. It calls `end` once however the press ends, including when the press
+`lighthouse.ui.followPress(el, ev, { move, end })`. It calls `end` once however the press ends, including when the press
 is lost, as when the pointer is released over a native page of the desktop app, where the frame never hears it.
 
 ### Native views
@@ -575,33 +575,33 @@ is lost, as when the pointer is released over a native page of the desktop app, 
 In the desktop app, a panel can keep a native web page over part of itself. This needs capability `native_view`. The
 Browser shows its tabs this way.
 
-- `galaxia.ui.nativePlace({target, x, y, w, h, covered})` says where the page goes, in the panel's coordinates. Call it
+- `lighthouse.ui.nativePlace({target, x, y, w, h, covered})` says where the page goes, in the panel's coordinates. Call it
   each frame while the page moves. Set `covered` while something of the panel's own is over it. `nativePlace(null)`
-  places no page. `galaxia.has("ui.nativePlace")` says whether the panel can place one.
-- While something covers the page, the desktop app sends a still picture of it (`galaxia.ui.nativeStills`, with items
+  places no page. `lighthouse.has("ui.nativePlace")` says whether the panel can place one.
+- While something covers the page, the desktop app sends a still picture of it (`lighthouse.ui.nativeStills`, with items
   `{target, url}`). The panel draws the picture where the page is, under whatever covers it, then calls
-  `galaxia.ui.nativeDrawn(target)`, and the page is hidden.
+  `lighthouse.ui.nativeDrawn(target)`, and the page is hidden.
 - The program's `native.on_link` handler, `fn(link)`, gets the desktop app's two-way link to the pages' DevTools
   protocol.
 
 ### An editor of the shared files
 
 An app that shows a folder's files and edits them with the user and its agents can use
-[galaxia-fileedit](https://github.com/ai-lighthouse-project/lighthouse-fileedit) instead of its own editor. It is a separate library,
+[lighthouse-fileedit](https://github.com/ai-lighthouse-project/lighthouse-fileedit) instead of its own editor. It is a separate library,
 not part of Lighthouse, built on Lighthouse's shared files (`docs`), the edit guard (`edit_guard`) and files that Lighthouse
 serves (`Response.file_at`).
 
-Its backend, `galaxia_fileedit.FileEdit(galaxia, ...)`, is created in the app's `setup` and registers its handlers on
-the `galaxia` object: its panel's requests (`edit/...`), its agents' file tools, the guard on their own edit tools, and
+Its backend, `lighthouse_fileedit.FileEdit(lighthouse, ...)`, is created in the app's `setup` and registers its handlers on
+the `lighthouse` object: its panel's requests (`edit/...`), its agents' file tools, the guard on their own edit tools, and
 its mode. It serves its panel's code from the app's own origin, through its route `fileedit/...`.
 
-Depend on galaxia-fileedit at a pinned version, as a git URL with a tag in `pyproject.toml`'s dependencies. The panel
+Depend on lighthouse-fileedit at a pinned version, as a git URL with a tag in `pyproject.toml`'s dependencies. The panel
 imports its modules from there. Lighthouse's Files app and LaTeX editor are built on it, and its README explains how to use
 it.
 
 ### Testing the panel
 
-Test the panel's code with the panel kit's `FakeGalaxia`, and the panel itself in a browser with Playwright, as
-[Testing an app](testing-an-app.md) describes. Test the program's routes with the program's `FakeGalaxia`
+Test the panel's code with the panel kit's `FakeLighthouse`, and the panel itself in a browser with Playwright, as
+[Testing an app](testing-an-app.md) describes. Test the program's routes with the program's `FakeLighthouse`
 (`fake.request(inst, "GET", "count")`, with `panel=` to ask as a panel would), as
 [Testing](standalone-apps.md#testing) in the main guide describes.

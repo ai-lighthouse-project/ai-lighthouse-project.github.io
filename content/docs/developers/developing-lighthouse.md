@@ -13,21 +13,21 @@ everything Lighthouse knows about that coding agent and how to start it (see [Ha
 
 Lighthouse has two layers:
 
-- **The agent layer** (`galaxia/agents/`) runs agents, keeps track of what each one is doing, coordinates them and
-  reads the event log. The rest of Lighthouse reaches it only through AgentAPI (`galaxia/agents/protocols/agent_api.json`
+- **The agent layer** (`lighthouse/agents/`) runs agents, keeps track of what each one is doing, coordinates them and
+  reads the event log. The rest of Lighthouse reaches it only through AgentAPI (`lighthouse/agents/protocols/agent_api.json`
   and the agent service's client). `tests/test_layers.py` checks this.
-- **The application layer** (`galaxia/platform/`, `galaxia/sdk/`, `galaxia/testing/` and `frontend/`) is the platform,
+- **The application layer** (`lighthouse/platform/`, `lighthouse/sdk/`, `lighthouse/testing/` and `frontend/`) is the platform,
   the host of its apps, and the tools agents call.
 
-[Lighthouse's own apps](galaxias-own-apps.md), such as Chat, the Sidebar and Settings, are in `apps/`. Its other apps
+[Lighthouse's own apps](lighthouses-own-apps.md), such as Chat, the Sidebar and Settings, are in `apps/`. Its other apps
 (Files, Notes, Browser, LaTeX Editor, DocWriter, Paper news, Slack and Terminal) are repositories of their own, listed
-in Lighthouse's index of apps, `galaxia/platform/index.toml`. A new home installs them from git on its first run. The
+in Lighthouse's index of apps, `lighthouse/platform/index.toml`. A new home installs them from git on its first run. The
 file editor that Files and the LaTeX Editor build on is a separate library.
 
 ## The repository's layout
 
 ```text
-galaxia/                the Python package
+lighthouse/                the Python package
   agents/               the agent layer
     execution/          what runs agents
       harnesses/        a folder and a class per harness: its facts, its adaptor and hook, its launch
@@ -44,10 +44,10 @@ galaxia/                the Python package
   platform/             the platform, in TypeScript (src/), its build's outputs (dist/, static/, panel_kit/),
                         and Lighthouse's index of apps (index.toml)
     protocols/          the app protocol as data, and its test vectors
-  sdk/                  the Python SDK, installable alone (pip install galaxia/sdk): galaxia_app, the library a
-                        Python app is written with, and galaxia_interface, the protocol's codecs and checks
-  testing/              what an app's own repository tests itself with (galaxia.testing)
-  cli/                  the lighthouse command (galaxia, its old name, still works)
+  sdk/                  the Python SDK, installable alone (pip install lighthouse/sdk): lighthouse_app, the library a
+                        Python app is written with, and lighthouse_interface, the protocol's codecs and checks
+  testing/              what an app's own repository tests itself with (lighthouse.testing)
+  cli/                  the lighthouse command
   utils/                libraries that belong to no layer: files, terminal, processes, imports
 apps/                   Lighthouse's own apps (apps/README.md lists them)
 examples/               an example standalone app, Messenger (examples/messenger/)
@@ -58,8 +58,8 @@ frontend/               the front end: one pnpm workspace, at the repository's r
     ui/                 Markdown, highlighting, LaTeX, the avatar stage, icons, live times
     tokens/             the theme as CSS variables, terminal colors included: one source for the page and kit.css
     protocol/           the protocol's core, which runs in Node and in a browser
-    app/                the TypeScript SDK, @galaxia/app
-    kit/                the panel kit (galaxia.js, kit.js, kit.css and their types), served at /_galaxia/
+    app/                the TypeScript SDK, @lighthouse/app
+    kit/                the panel kit (lighthouse.js, kit.js, kit.css and their types), served at /_lighthouse/
 tests/                  the Python tests (the front end's own tests are in its packages)
   context/              the tests of the context side and the harnesses: Python, the TypeScript plugins' (ts/),
                         and the harnesses' recorded fixtures (fixtures/harnesses/)
@@ -68,9 +68,9 @@ build.mjs               the front end's build
 ```
 
 The front end's imports between packages are linted (`eslint.config.mjs`). Other pages cover parts of this tree:
-[The app protocol](app-protocol.md) for `galaxia/platform/protocols/`, [Standalone apps with Lighthouse agents](standalone-apps.md) for
-`galaxia/sdk/` and `frontend/packages/app/`, [The panel library](inside-galaxia.md#the-panel-library) for
-`frontend/packages/kit/`, and [Testing an app](testing-an-app.md) for `galaxia/testing/`.
+[The app protocol](app-protocol.md) for `lighthouse/platform/protocols/`, [Standalone apps with Lighthouse agents](standalone-apps.md) for
+`lighthouse/sdk/` and `frontend/packages/app/`, [The panel library](inside-lighthouse.md#the-panel-library) for
+`frontend/packages/kit/`, and [Testing an app](testing-an-app.md) for `lighthouse/testing/`.
 
 ## Set up a checkout
 
@@ -93,10 +93,10 @@ CI's Python job installs it:
 
 `node build.mjs` installs the workspace's packages from its lockfile, then builds:
 
-- the platform's page, from `frontend/compositor/` into `galaxia/platform/static/`;
-- the panel kit, from `frontend/packages/kit/` into `galaxia/platform/panel_kit/`;
+- the platform's page, from `frontend/compositor/` into `lighthouse/platform/static/`;
+- the panel kit, from `frontend/packages/kit/` into `lighthouse/platform/panel_kit/`;
 - the panels and TypeScript backends of Lighthouse's own apps;
-- the TypeScript platform, into `galaxia/platform/dist/platform.mjs`.
+- the TypeScript platform, into `lighthouse/platform/dist/platform.mjs`.
 
 The platform also runs the build when it starts, if the page, a panel or a backend is missing or older than its
 source, as on the first start or after a pull.
@@ -113,7 +113,7 @@ The build exits with 1 when it fails, and with 2 when there are no tools to buil
 
 ## Run Lighthouse on a scratch home
 
-Your own home, `~/.lighthouse` (or `~/.galaxia` from before the rename), holds your real agents, their groups and their log. When you work on Lighthouse, run it on a
+Your own home, `~/.lighthouse`, holds your real agents, their groups and their log. When you work on Lighthouse, run it on a
 scratch home instead, named with `--home` before the command (see [The lighthouse command](../cli.md)):
 
 ```sh
@@ -121,7 +121,7 @@ scratch home instead, named with `--home` before the command (see [The lighthous
 .venv/bin/lighthouse --home /tmp/scratch-home stop --all
 ```
 
-The home's supervisor (`galaxia/core/supervisor/`) runs the platform's processes: the agent service, which holds the
+The home's supervisor (`lighthouse/core/supervisor/`) runs the platform's processes: the agent service, which holds the
 agents' terminals and starts the context server and the hook servers, and the web server, which runs on Node. When
 the home's folder is deleted, the supervisor stops everything it runs.
 
@@ -164,7 +164,7 @@ Run these from the repository's root:
 | The front end's packages: types, lint, unit tests | `corepack pnpm -r typecheck && corepack pnpm lint && corepack pnpm -r test` |
 | The page's browser tests | `cd frontend/compositor && corepack pnpm e2e` |
 
-The Python suite never runs on your own home (`tests/_suite_home`). If `GALAXIA_HOME` is unset or names a folder
+The Python suite never runs on your own home (`tests/_suite_home`). If `LIGHTHOUSE_HOME` is unset or names a folder
 outside the temporary folder, the suite points it at a new home in the temporary folder, and removes that home when it
 exits. A home you made in the temporary folder yourself, with `mktemp -d`, is used as it is. The context side's tests
 do the same when they run alone.
@@ -220,5 +220,5 @@ The desktop app's browser tests run Electron against real platforms, so they nee
 `python -m tests.selection run --suite desktop-e2e`.
 
 Each app repository's CI checks Lighthouse out with a read-only deploy key of Lighthouse's repository (the secret
-`GALAXIA_DEPLOY_KEY`), then installs it. See [Continuous integration](testing-an-app.md#continuous-integration) in
+`LIGHTHOUSE_DEPLOY_KEY`), then installs it. See [Continuous integration](testing-an-app.md#continuous-integration) in
 Testing an app.

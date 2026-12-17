@@ -20,7 +20,7 @@ Lighthouse comes with five harnesses:
 | OpenCode | `opencode` | `opencode/` | a plugin | a session |
 | Pi | `pi` | `pi/` | a plugin | a session |
 
-The folders are in `galaxia/agents/execution/harnesses/`. Antigravity's folder is named after its command, `agy`.
+The folders are in `lighthouse/agents/execution/harnesses/`. Antigravity's folder is named after its command, `agy`.
 Everywhere else, including every record, the harness is named `antigravity`.
 
 A harness is connected to ag in one of two ways:
@@ -41,7 +41,7 @@ differ in both:
 | Harness | ag's own messages arrive as | Turned off in the harness | Token counts |
 |---|---|---|---|
 | Claude Code | system messages, or reminders in the user's turn (`system_messages`) | nothing | Anthropic's `count_tokens` |
-| Codex | developer messages (user messages with `GALAXIA_CODEX_ROLE=user`) | nothing | OpenAI's `input_tokens` |
+| Codex | developer messages (user messages with `LIGHTHOUSE_CODEX_ROLE=user`) | nothing | OpenAI's `input_tokens` |
 | Antigravity | user messages in agy's `<SYSTEM_MESSAGE>` wrapper | nothing (ag builds the answer to its compaction calls) | Gemini's `countTokens` |
 | OpenCode | a synthetic user message | auto-compaction and tool-output pruning | ag's tokenizer, scaled by how far each call's reported input tokens ran over it |
 | Pi | a hidden custom message | Pi's compaction | ag's tokenizer, scaled the same way |
@@ -70,7 +70,7 @@ inserts the events, and the rest of Lighthouse reads only events. The principles
 | Layer | Where | What it holds | What it may import |
 |---|---|---|---|
 | Harness rules | each harness folder's part modules (`info.py`, `transcript.py`, `record.py` and the rest) | facts true without ag: what each call is, which text is the harness's own, what each tool does | the standard library, Lighthouse's core and utility libraries, the agent layer's model and settings, and the harness package itself; never ag (`tests/context/test_harness_kit.py` checks this) |
-| ag integration | each folder's `adaptor.py` and `hook.py`, or the TypeScript plugin for OpenCode and Pi; the shared hook base in `galaxia/agents/execution/model_calls/` | event ids, the context turned back into messages (`to_messages`), the hook's flow (`ProxyHook`), the records it inserts | the harness rules, ag |
+| ag integration | each folder's `adaptor.py` and `hook.py`, or the TypeScript plugin for OpenCode and Pi; the shared hook base in `lighthouse/agents/execution/model_calls/` | event ids, the context turned back into messages (`to_messages`), the hook's flow (`ProxyHook`), the records it inserts | the harness rules, ag |
 | Policy binding | attributes of the harness's adaptor | which event type each `Kind` becomes (`event_types`, `other`), `outputs`, `accepts`, `properties`, `event_properties` | ag |
 | Readers | the agent layer and the platform | read events, draw them, send actions | the harness classes, through the registry |
 
@@ -79,7 +79,7 @@ inserts the events, and the rest of Lighthouse reads only events. The principles
 Everything Lighthouse knows about the harnesses is in one package, with one folder and one class per harness:
 
 ```text
-galaxia/agents/execution/harnesses/
+lighthouse/agents/execution/harnesses/
   base.py           the parts' base classes, Harness, and what reading returns: Call, Part (of a Kind),
                     ToolCall, ToolResult, and a Follower's Facts
   contract.py       the plugin contract: HarnessPlugin and each part's Protocol (VERSION)
@@ -103,11 +103,11 @@ galaxia/agents/execution/harnesses/
 
 A few shared pieces live elsewhere:
 
-- `galaxia/agents/execution/model_calls/` holds what every model call goes through: the relays the launches start
+- `lighthouse/agents/execution/model_calls/` holds what every model call goes through: the relays the launches start
   (`relays.py`, one per harness kind and upstream), the hooks' base (`hook.py`, `turn.py`), the adaptor contract
   (`adaptor.py`, `adaptor.ts`) and the plugins' calls (`call.ts`, `recording.ts`, `measured.ts`, `reach.ts`).
-- `galaxia/utils/files/shell.py` works out which files a shell command reads and writes, from the command's text.
-- `galaxia/utils/terminal/screen.py` rebuilds a terminal's screen from its output. Each harness's `box` uses it to
+- `lighthouse/utils/files/shell.py` works out which files a shell command reads and writes, from the command's text.
+- `lighthouse/utils/terminal/screen.py` rebuilds a terminal's screen from its output. Each harness's `box` uses it to
   tell whether its message box is empty and has the keys.
 
 ## The Harness class
@@ -229,7 +229,7 @@ from others'.
 | `detail` | anything else the harness says about it |
 
 The version comes from the harness's User-Agent header: `claude-cli/<v>` for Claude Code. For Codex, it is
-`codex-tui/<v>` from its terminal, `codex_exec/<v>` from `codex exec`, and `codex_galaxia/<v>` from its app server
+`codex-tui/<v>` from its terminal, `codex_exec/<v>` from `codex exec`, and `codex_lighthouse/<v>` from its app server
 when Lighthouse drives it.
 
 `Part(kind, role, text, words, tool, result, cwd, opaque, detail, attachment)` is one piece of a conversation, read:
@@ -546,9 +546,9 @@ A few events record what was sent or typed to an agent through Lighthouse:
 | `chat_sent` | `text` | a message sent from Chat; while the agent is at work, the runtime's queue holds it until the turn ends |
 | `answer_given` | `call`, `summary`, `expect` | an answer given through Lighthouse to what the agent asks, and whether the harness recorded it, kept across a restart |
 | `terminal_input` | | keys typed into the agent's terminal, one event per burst (2 s quiet): enough to check that nothing was typed since a question was asked |
-| `actor_message` | `kind`, `to`, `to_name`, `text` | a message one agent sent another (`galaxia actors send`, or `new` for a new agent started with it) |
+| `actor_message` | `kind`, `to`, `to_name`, `text` | a message one agent sent another (`lighthouse actors send`, or `new` for a new agent started with it) |
 
-The full catalog of event types, with what each holds, is `galaxia/agents/model/event_types.py`.
+The full catalog of event types, with what each holds, is `lighthouse/agents/model/event_types.py`.
 
 Readers leave records out of every view of the conversation. They take the user's words, as typed, from the `words`
 and `kind` properties, or else from `Harness.words`, so nothing outside the harness folder parses a harness's
@@ -556,7 +556,7 @@ wrappers.
 
 ## The hooks
 
-`ProxyHook` (`galaxia/agents/execution/model_calls/hook.py`, with `turn.py`) holds what every proxy hook does. It
+`ProxyHook` (`lighthouse/agents/execution/model_calls/hook.py`, with `turn.py`) holds what every proxy hook does. It
 records:
 
 - every call it sees (`model_call`);
@@ -580,7 +580,7 @@ running (an Esc). Once its process has ended, for example because its terminal w
 
 ## Antigravity
 
-Lighthouse's support for Antigravity's CLI, `agy`, is in `galaxia/agents/execution/harnesses/agy/` and was written
+Lighthouse's support for Antigravity's CLI, `agy`, is in `lighthouse/agents/execution/harnesses/agy/` and was written
 against agy 1.4.12. ag hooks agy's Gemini API route (`modelProvider: "gemini"`, `GEMINI_API_KEY`,
 `GOOGLE_GEMINI_BASE_URL`), not the Cloud Code API it calls when signed in with Google. Its calls are the public Gemini
 API's (`streamGenerateContent?alt=sse`), which the hook server's trace reads (`gemini_response`).
@@ -635,7 +635,7 @@ Lighthouse needs to know about a harness is a field or method that every harness
 
 ### Built in, or your own
 
-A built-in harness is a folder in `galaxia/agents/execution/harnesses/`, with its class in `__init__.py` and a line in
+A built-in harness is a folder in `lighthouse/agents/execution/harnesses/`, with its class in `__init__.py` and a line in
 `HARNESSES`, in the package's `__init__.py`:
 
 ```python
@@ -665,7 +665,7 @@ This toy harness, from Lighthouse's own tests, is enough to be listed, started h
 
 ```python
 import os
-from galaxia.agents.execution.harnesses import Action, Harness, Kind, Part, Shape, ToolCall, ToolResult
+from lighthouse.agents.execution.harnesses import Action, Harness, Kind, Part, Shape, ToolCall, ToolResult
 
 class Toy(Harness):
     name, label = "toy", "Toy"
@@ -731,7 +731,7 @@ one: `launch` refuses a class that names none.
    (in the launcher) and the screen-reading members in `terminal.py`. A harness can run in a terminal exactly when its
    class overrides `command`. For headless runs, set `headless` and implement `headless_args` and `headless_event`.
 6. **Connect it to ag.** In `calls.py`, name its `adaptor` (Python `"module:Class"`, or TypeScript `"path.ts:Export"`
-   relative to the folder that holds `galaxia/`) and, for a proxy harness, the `hook` (`"module:Class"`) its hook
+   relative to the folder that holds `lighthouse/`) and, for a proxy harness, the `hook` (`"module:Class"`) its hook
    servers run.
 7. **Name its files.** In `files.py`, list its file-editing tools (`edit_tools`) and its own folders
    (`own_folders`).
@@ -748,11 +748,11 @@ that start one.
 
 An adaptor is the policy-specific half of a hook. It turns the harness's messages into events and the context back
 into messages, and declares which of each it handles. It is a Python subclass of `Adaptor`
-(`galaxia/agents/execution/model_calls/adaptor.py`), or a TypeScript class implementing `Adaptor<M>` (`adaptor.ts`)
+(`lighthouse/agents/execution/model_calls/adaptor.py`), or a TypeScript class implementing `Adaptor<M>` (`adaptor.ts`)
 with the same declarations as static fields (`adaptorName`, `outputs`, `accepts`, `properties`):
 
 ```python
-from galaxia.agents.execution.model_calls.adaptor import AG, CHANNEL, CWD, Adaptor
+from lighthouse.agents.execution.model_calls.adaptor import AG, CHANNEL, CWD, Adaptor
 
 
 class MyAdaptor(Adaptor):

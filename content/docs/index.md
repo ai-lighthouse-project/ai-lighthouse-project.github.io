@@ -12,8 +12,8 @@ user has interacted with. Lighthouse runs and manages agents on top of existing 
 Codex, Antigravity, OpenCode and Pi.
 
 <figure class="wide narrow">
-  <img src="../posts/galaxia/figures/architecture.png?v=3" alt="Lighthouse's architecture: the application layer above the agent layer">
-  <figcaption>Application and agent layers in Lighthouse. See our <a href="../posts/galaxia/#architecture">blog post</a> for more details.</figcaption>
+  <img src="../posts/lighthouse/figures/architecture.png?v=3" alt="Lighthouse's architecture: the application layer above the agent layer">
+  <figcaption>Application and agent layers in Lighthouse. See our <a href="../posts/lighthouse/#architecture">blog post</a> for more details.</figcaption>
 </figure>
 
 Lighthouse has two layers. The *application layer* runs the apps that you and your agents share, each with a user
@@ -44,11 +44,11 @@ Lighthouse comes with:
 - **Writing an app:**
     - [Overview](developers/writing-an-app.md): what an app is, and how to run it.
     - [Standalone apps with Lighthouse agents](developers/standalone-apps.md): How to connect an app to Lighthouse and interact with its agents.
-    - [Apps inside Lighthouse](developers/inside-galaxia.md): How to build an app inside Lighthouse.
+    - [Apps inside Lighthouse](developers/inside-lighthouse.md): How to build an app inside Lighthouse.
     - [Testing an app](developers/testing-an-app.md): testing an your app.
     - [The app protocol](developers/app-protocol.md): Reference protocol between Lighthouse and apps.
 - **Apps for agents:** Apps designed only for agents and without a user interface, including [context sources](developers/context-sources.md), which provide information updates to agents, and [executors](developers/executors.md), which run agents' commands and file tools (e.g., bash for agents).
-- **System apps:** [Lighthouse's own apps](developers/galaxias-own-apps.md), first-party apps with special privilages for interacting with agents and building UI elements.
+- **System apps:** [Lighthouse's own apps](developers/lighthouses-own-apps.md), first-party apps with special privilages for interacting with agents and building UI elements.
 - **Customizing Lighthouse's UI:**
     - [The screen's apps](developers/the-screens-apps.md): apps that build the UI and show interaction with agents: Chat, Sidebar, Launcher, Notifications, 
       Monitor, Groups and Settings.
@@ -56,4 +56,4 @@ Lighthouse comes with:
       to Lighthouse's UI.
 - **Working on Lighthouse:**
     - [Harnesses](developers/harnesses.md): how Lighthouse runs a coding agent, and how to add one.
-    - [Developing Lighthouse](developers/developing-galaxia.md): working on Lighthouse itself.
+    - [Developing Lighthouse](developers/developing-lighthouse.md): working on Lighthouse itself.

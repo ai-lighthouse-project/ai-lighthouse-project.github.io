@@ -68,7 +68,7 @@
   // Code in two languages: a <div class="langs" markdown> holding one block for each, in the order its data-langs
   // names them (by default Python, then TypeScript). Tabs above it show one; the choice holds for every such block of
   // every page, kept in localStorage. With no script, every block shows.
-  var KEY = 'galaxia-docs-lang', boxes = [];
+  var KEY = 'lighthouse-docs-lang', boxes = [];
   document.querySelectorAll('main.doc .langs').forEach(function (box) {
     var blocks = Array.prototype.filter.call(box.children, function (c) { return c.matches('.highlight, pre'); });
     var names = (box.getAttribute('data-langs') || 'Python|TypeScript').split('|');

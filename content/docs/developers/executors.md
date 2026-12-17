@@ -18,14 +18,14 @@ the tools an executor serves:
 ## The manifest
 
 An executor is written like any other app (see [Standalone apps with Lighthouse agents](standalone-apps.md) and
-[Apps inside Lighthouse](inside-galaxia.md#the-backend)). An `[executor]` table, which has no keys, declares its role. The
+[Apps inside Lighthouse](inside-lighthouse.md#the-backend)). An `[executor]` table, which has no keys, declares its role. The
 Executor's manifest, cut down:
 
 ```toml
 name = "executor"
 instances = "per-folder"
 access = "task"
-galaxia = "1.10"
+lighthouse = "1.10"
 
 [backend]
 command = ["python", "-m", "executor.backend"]
@@ -46,7 +46,7 @@ The role changes three things:
 
 - **Its tools aren't offered to agents by name.** Lighthouse calls them only to run agents' own tools.
 - **It may insert `file_touched` records,** with capability `context`: what each call read and changed, in the channel
-  of the agent that made it. Chat's file view, the Files app's "changed lately" and `galaxia actors who` show these
+  of the agent that made it. Chat's file view, the Files app's "changed lately" and `lighthouse actors who` show these
   records.
 - **Before it changes a file for an agent,** it asks `edits.check`, the same edit guard that the agent's own edit tools
   are held to.
